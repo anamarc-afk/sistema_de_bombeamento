@@ -103,8 +103,8 @@ class BaseApp(MDApp):
 
     def configurar_modbus(self):
         """Inicializa o cliente Modbus TCP"""
-        IP_BANCADA = '10.15.30.181'
-        PORTA = 502
+        IP_BANCADA = '127.0.0.1'
+        PORTA = 5020
         self.client = ModbusTcpClient(IP_BANCADA, port=PORTA)
 
     def disparar_leitura(self, dt):
@@ -115,7 +115,7 @@ class BaseApp(MDApp):
         """2. Roda em segundo plano. Não trava a interface se a rede demorar."""
         try:
             if self.client.connect():
-                resposta = self.client.read_holding_registers(address=840, count=10, slave=1)
+                resposta = self.client.read_holding_registers(address=840, count=10, device_id=1)
                 
                 if not resposta.isError():
                     c_rs = resposta.registers[0] / 10.0
