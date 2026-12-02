@@ -1,0 +1,609 @@
+#:kivy 1.11.1
+
+MDBoxLayout:
+    orientation: "vertical"
+    md_bg_color: (0.85, 0.85, 0.85, 1) if hasattr(app, "abrir_janela_tensoes") else (1, 1, 1, 1)
+
+    # Este bloco inteiro some automaticamente no tensão_2.py
+    MDBoxLayout:
+        orientation: "vertical"
+        size_hint_y: None
+        height: self.minimum_height if hasattr(app, "abrir_janela_tensoes") else 0
+        opacity: 1 if hasattr(app, "abrir_janela_tensoes") else 0
+        disabled: not hasattr(app, "abrir_janela_tensoes")
+
+        MDTopAppBar:
+            title: "Supervisório — Sistema de Bombeamento"
+            elevation: 0
+            md_bg_color: 0.28, 0.30, 0.32, 1
+            specific_text_color: 0.96, 0.96, 0.96, 1
+
+        MDBoxLayout:
+            size_hint_y: None
+            height: "44dp"
+            padding: "16dp", "4dp"
+            spacing: "12dp"
+            md_bg_color: 0.78, 0.78, 0.78, 1
+
+            MDIcon:
+                icon: getattr(app, "status_comm_icone", "lan-pending")
+                theme_text_color: "Custom"
+                text_color: getattr(app, "status_comm_cor", [0.35, 0.35, 0.35, 1])
+                size_hint_x: None
+                width: "24dp"
+                pos_hint: {"center_y": 0.5}
+
+            MDLabel:
+                text: getattr(app, "status_comm_texto", "Monitoramento Ativo")
+                theme_text_color: "Custom"
+                text_color: getattr(app, "status_comm_cor", [0.25, 0.25, 0.25, 1])
+                bold: True
+                font_style: "Subtitle2"
+                pos_hint: {"center_y": 0.5}
+
+            MDLabel:
+                text: getattr(app, "ambiente_texto", "Bancada")
+                halign: "right"
+                theme_text_color: "Custom"
+                text_color: 0.25, 0.25, 0.25, 1
+                font_style: "Caption"
+                pos_hint: {"center_y": 0.5}
+
+        MDBoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: self.minimum_height
+            padding: "20dp"
+            spacing: "16dp"
+
+            MDLabel:
+                text: "DIAGNÓSTICO ELÉTRICO DO MOTOR (SELECIONE PARA DETALHAR)"
+                size_hint_y: None
+                height: "28dp"
+                theme_text_color: "Custom"
+                text_color: 0.22, 0.22, 0.22, 1
+                font_style: "Subtitle2"
+                bold: True
+
+            MDGridLayout:
+                cols: 2
+                spacing: "16dp"
+                size_hint_y: None
+                height: "160dp"
+
+                MDRectangleFlatIconButton:
+                    text: "TENSÕES E MÉDIA (V)"
+                    icon: "flash-outline"
+                    size_hint: 1, 1
+                    md_bg_color: 0.92, 0.92, 0.92, 1
+                    line_color: 0.45, 0.45, 0.45, 1
+                    text_color: 0.15, 0.15, 0.15, 1
+                    icon_color: 0.25, 0.25, 0.25, 1
+                    on_release: app.abrir_janela_tensoes() if hasattr(app, "abrir_janela_tensoes") else None
+
+                MDRectangleFlatIconButton:
+                    text: "CORRENTES DO MOTOR (A)"
+                    icon: "current-ac"
+                    size_hint: 1, 1
+                    md_bg_color: 0.92, 0.92, 0.92, 1
+                    line_color: 0.45, 0.45, 0.45, 1
+                    text_color: 0.15, 0.15, 0.15, 1
+                    icon_color: 0.25, 0.25, 0.25, 1
+                    on_release: app.abrir_janela_correntes() if hasattr(app, "abrir_janela_correntes") else None
+
+                MDRectangleFlatIconButton:
+                    text: "DEMANDA REGISTRADA (kW)"
+                    icon: "gauge"
+                    size_hint: 1, 1
+                    md_bg_color: 0.92, 0.92, 0.92, 1
+                    line_color: 0.45, 0.45, 0.45, 1
+                    text_color: 0.15, 0.15, 0.15, 1
+                    icon_color: 0.25, 0.25, 0.25, 1
+                    on_release: app.abrir_janela_demanda() if hasattr(app, "abrir_janela_demanda") else None
+
+                MDRectangleFlatIconButton:
+                    text: "FATOR DE POTÊNCIA"
+                    icon: "sine-wave"
+                    size_hint: 1, 1
+                    md_bg_color: 0.92, 0.92, 0.92, 1
+                    line_color: 0.45, 0.45, 0.45, 1
+                    text_color: 0.15, 0.15, 0.15, 1
+                    icon_color: 0.25, 0.25, 0.25, 1
+                    on_release: app.abrir_janela_fp() if hasattr(app, "abrir_janela_fp") else None
+    
+    # Barra com os 2 botões (aparece apenas no tensão_6.py)
+    MDBoxLayout:
+        orientation: "horizontal"
+        size_hint_y: None
+        height: "56dp" if hasattr(app, "mostrar_grafico_tensao") else 0
+        opacity: 1 if hasattr(app, "mostrar_grafico_tensao") else 0
+        disabled: not hasattr(app, "mostrar_grafico_tensao")
+        padding: "12dp", "8dp"
+        spacing: "12dp"
+        md_bg_color: 0.85, 0.85, 0.85, 1
+
+        MDRaisedButton:
+            text: "Gráfico de Tensão (V)"
+            size_hint_x: 0.5
+            md_bg_color: 0.28, 0.30, 0.32, 1
+            on_release: app.mostrar_grafico_tensao() if hasattr(app, "mostrar_grafico_tensao") else None
+
+        MDRaisedButton:
+            text: "Gráfico de Corrente (A)"
+            size_hint_x: 0.5
+            md_bg_color: 0.28, 0.30, 0.32, 1
+            on_release: app.mostrar_grafico_corrente() if hasattr(app, "mostrar_grafico_corrente") else None
+
+    
+    # Área do gráfico: ocupa 100% da janela no tensão_2.py
+    MDBoxLayout:
+        id: graph_container
+        orientation: "vertical"
+        size_hint: 1, 1
+
+
+# --- Conteúdo das 4 Janelas de Detalhamento (MDDialog) ---
+
+<JanelaTensoesContent>:
+    orientation: "vertical"
+    spacing: "10dp"
+    size_hint_y: None
+    height: "180dp"
+
+    MDLabel:
+        text: "Tensão RS:  " + root.tensao_rs + " V"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Tensão ST:  " + root.tensao_st + " V"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Tensão TR:  " + root.tensao_tr + " V"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Média das Tensões:  " + root.media + " V"
+        theme_text_color: "Custom"
+        text_color: 0.10, 0.10, 0.10, 1
+        bold: True
+        font_style: "H6"
+
+    MDLabel:
+        text: getattr(root, "status_dados", "")
+        theme_text_color: "Custom"
+        text_color: 0.35, 0.35, 0.35, 1
+        font_style: "Caption"
+
+
+<JanelaCorrentesContent>:
+    orientation: "vertical"
+    spacing: "10dp"
+    size_hint_y: None
+    height: "210dp"
+
+    MDLabel:
+        text: "Corrente Fase R:  " + root.corrente_r + " A"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Corrente Fase S:  " + root.corrente_s + " A"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Corrente Fase T:  " + root.corrente_t + " A"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Corrente Neutro:  " + root.corrente_n + " A"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Corrente Média:  " + root.corrente_media + " A"
+        theme_text_color: "Custom"
+        text_color: 0.10, 0.10, 0.10, 1
+        bold: True
+        font_style: "H6"
+
+    MDLabel:
+        text: getattr(root, "status_dados", "")
+        theme_text_color: "Custom"
+        text_color: 0.35, 0.35, 0.35, 1
+        font_style: "Caption"
+
+
+<JanelaDemandaContent>:
+    orientation: "vertical"
+    spacing: "10dp"
+    size_hint_y: None
+    height: "210dp"
+
+    MDLabel:
+        text: "Demanda Atual:  " + root.demanda_atual + " kW"
+        theme_text_color: "Custom"
+        text_color: 0.10, 0.10, 0.10, 1
+        bold: True
+        font_style: "H6"
+
+    MDLabel:
+        text: "Demanda Anterior:  " + root.demanda_anterior + " kW"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Demanda Média:  " + root.demanda_media + " kW"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Demanda de Pico:  " + root.demanda_pico + " kW"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Demanda Prevista:  " + root.demanda_prevista + " kW"
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: getattr(root, "status_dados", "")
+        theme_text_color: "Custom"
+        text_color: 0.35, 0.35, 0.35, 1
+        font_style: "Caption"
+
+
+<JanelaFatorPotenciaContent>:
+    orientation: "vertical"
+    spacing: "10dp"
+    size_hint_y: None
+    height: "180dp"
+
+    MDLabel:
+        text: "Fator de Potência Fase R:  " + root.fp_r
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Fator de Potência Fase S:  " + root.fp_s
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Fator de Potência Fase T:  " + root.fp_t
+        theme_text_color: "Custom"
+        text_color: 0.15, 0.15, 0.15, 1
+        font_style: "H6"
+
+    MDLabel:
+        text: "Fator de Potência Total:  " + root.fp_total
+        theme_text_color: "Custom"
+        text_color: 0.10, 0.10, 0.10, 1
+        bold: True
+        font_style: "H6"
+
+    MDLabel:
+        text: getattr(root, "status_dados", "")
+        theme_text_color: "Custom"
+        text_color: 0.35, 0.35, 0.35, 1
+        font_style: "Caption"
+
+
+# --- Painel de Temperaturas (usado pelo temperatura.py) ---
+
+<PainelTemperaturas>:
+    orientation: 'vertical'
+    padding: 20
+    spacing: 10
+
+    Label:
+        text: "Monitoramento de Temperaturas"
+        font_size: 24
+        bold: True
+        size_hint_y: None
+        height: 50
+
+    Label:
+        id: lbl_temp_r
+        text: "Temp Enrolamento R: -- °C"
+        font_size: 20
+
+    Label:
+        id: lbl_temp_s
+        text: "Temp Enrolamento S: -- °C"
+        font_size: 20
+
+    Label:
+        id: lbl_temp_t
+        text: "Temp Enrolamento T: -- °C"
+        font_size: 20
+
+    Label:
+        id: lbl_temp_carc
+        text: "Temp Carcaça: -- °C"
+        font_size: 20
+
+    Label:
+        id: lbl_status
+        text: "Status: Aguardando Conexão..."
+        font_size: 16
+        color: 1, 1, 0, 1
+        size_hint_y: None
+        height: 40
+
+# --- Tela de Seleção de Partida e Inversor (usado pelo partida.py / main.py) ---
+
+<TelaPartida>:
+    md_bg_color: 0.85, 0.85, 0.85, 1  # Mesmo cinza neutro do seu base.kv
+
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: "16dp"
+        spacing: "14dp"
+
+        # Barra Superior: Conexão Modbus
+        MDCard:
+            size_hint_y: None
+            height: "72dp"
+            padding: "12dp"
+            spacing: "12dp"
+            radius: [8]
+            md_bg_color: 0.96, 0.97, 0.98, 1
+            elevation: 1
+
+            MDTextField:
+                id: ip_input
+                hint_text: "IP CLP / Simulador"
+                text: "10.15.30.181"
+                size_hint_x: 0.30
+                mode: "rectangle"
+                disabled: root.conectado
+
+            MDTextField:
+                id: porta_input
+                hint_text: "Porta"
+                text: "502"
+                size_hint_x: 0.14
+                mode: "rectangle"
+                disabled: root.conectado
+
+            MDRaisedButton:
+                text: "DESCONECTAR" if root.conectado else "CONECTAR"
+                md_bg_color: (0.75, 0.25, 0.25, 1) if root.conectado else (0.28, 0.30, 0.32, 1)
+                pos_hint: {"center_y": 0.5}
+                on_release: root.alternar_conexao(ip_input.text, porta_input.text)
+
+            MDLabel:
+                text: root.status_conexao
+                halign: "right"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: (0.15, 0.45, 0.20, 1) if root.conectado else (0.70, 0.18, 0.18, 1)
+
+        # Corpo Principal
+        MDBoxLayout:
+            orientation: "horizontal"
+            spacing: "14dp"
+
+            # Coluna Esquerda: Seleção de Partida + Comandos
+            MDCard:
+                orientation: "vertical"
+                padding: "16dp"
+                spacing: "14dp"
+                radius: [8]
+                md_bg_color: 0.96, 0.97, 0.98, 1
+                elevation: 1
+                size_hint_x: 0.52
+
+                MDLabel:
+                    text: "SELECIONAR TIPO DE PARTIDA"
+                    font_style: "H6"
+                    size_hint_y: None
+                    height: "32dp"
+
+                MDLabel:
+                    text: f"Confirmado pelo CLP: {root.driver_confirmado_txt}"
+                    font_style: "Subtitle2"
+                    theme_text_color: "Secondary"
+                    size_hint_y: None
+                    height: "24dp"
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "56dp"
+
+                    MDRaisedButton:
+                        text: "SOFT-START\n(ATS48)"
+                        size_hint: (1, 1)
+                        disabled: not root.conectado
+                        md_bg_color: (0.20, 0.45, 0.65, 1) if root.driver_solicitado == 1 else (0.78, 0.80, 0.82, 1)
+                        text_color: (1, 1, 1, 1) if root.driver_solicitado == 1 else (0.15, 0.15, 0.15, 1)
+                        on_release: root.selecionar_partida(1)
+
+                    MDRaisedButton:
+                        text: "INVERSOR\n(ATV31)"
+                        size_hint: (1, 1)
+                        disabled: not root.conectado
+                        md_bg_color: (0.20, 0.45, 0.65, 1) if root.driver_solicitado == 2 else (0.78, 0.80, 0.82, 1)
+                        text_color: (1, 1, 1, 1) if root.driver_solicitado == 2 else (0.15, 0.15, 0.15, 1)
+                        on_release: root.selecionar_partida(2)
+
+                    MDRaisedButton:
+                        text: "DIRETA\n(TESYS)"
+                        size_hint: (1, 1)
+                        disabled: not root.conectado
+                        md_bg_color: (0.20, 0.45, 0.65, 1) if root.driver_solicitado == 3 else (0.78, 0.80, 0.82, 1)
+                        text_color: (1, 1, 1, 1) if root.driver_solicitado == 3 else (0.15, 0.15, 0.15, 1)
+                        on_release: root.selecionar_partida(3)
+
+                MDSeparator:
+
+                MDCard:
+                    size_hint_y: None
+                    height: "64dp"
+                    padding: "12dp"
+                    radius: [6]
+                    md_bg_color: (0.98, 0.98, 0.98, 1) if root.bomba_ligada else (0.72, 0.74, 0.76, 1)
+                    line_color: (0.25, 0.25, 0.25, 1)
+
+                    MDLabel:
+                        text: f"ESTADO DA BOMBA:  {root.estado_bomba_txt}"
+                        halign: "center"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: (0.10, 0.10, 0.10, 1)
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "48dp"
+
+                    MDRaisedButton:
+                        text: "LIGAR"
+                        size_hint_x: 1
+                        disabled: not root.conectado
+                        md_bg_color: 0.25, 0.48, 0.32, 1
+                        on_release: root.comandar_bomba(1)
+
+                    MDRaisedButton:
+                        text: "DESLIGAR"
+                        size_hint_x: 1
+                        disabled: not root.conectado
+                        md_bg_color: 0.35, 0.38, 0.42, 1
+                        on_release: root.comandar_bomba(0)
+
+                    MDRaisedButton:
+                        text: "RESET"
+                        size_hint_x: 1
+                        disabled: not root.conectado
+                        md_bg_color: 0.65, 0.48, 0.18, 1
+                        on_release: root.comandar_bomba(2)
+
+                Widget:
+
+                MDLabel:
+                    text: f"Log: {root.ultimo_comando_txt}"
+                    font_style: "Caption"
+                    theme_text_color: "Secondary"
+                    size_hint_y: None
+                    height: "24dp"
+
+            # Coluna Direita: Controle Gráfico do Inversor (0 a 60 Hz)
+            MDCard:
+                orientation: "vertical"
+                padding: "16dp"
+                spacing: "14dp"
+                radius: [8]
+                md_bg_color: 0.96, 0.97, 0.98, 1
+                elevation: 1
+                size_hint_x: 0.48
+                disabled: (root.driver_solicitado != 2) or (not root.conectado)
+
+                MDLabel:
+                    text: "CONTROLE DO INVERSOR (ATV31)"
+                    font_style: "H6"
+                    size_hint_y: None
+                    height: "32dp"
+
+                MDLabel:
+                    text: "Selecione 'INVERSOR' ao lado para habilitar o ajuste de frequência."
+                    font_style: "Caption"
+                    theme_text_color: "Secondary"
+                    size_hint_y: None
+                    height: "20dp"
+
+                MDLabel:
+                    text: f"{root.frequencia_hz:.1f} Hz"
+                    font_style: "H3"
+                    halign: "center"
+                    bold: True
+                    size_hint_y: None
+                    height: "64dp"
+
+                MDProgressBar:
+                    min: 0
+                    max: 60
+                    value: root.frequencia_hz
+                    size_hint_y: None
+                    height: "14dp"
+                    color: 0.20, 0.45, 0.65, 1
+
+                MDSlider:
+                    id: freq_slider
+                    min: 0
+                    max: 60
+                    step: 0.5
+                    value: root.frequencia_hz
+                    hint: True
+                    on_value: root.atualizar_frequencia(self.value)
+
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: "20dp"
+                    MDLabel:
+                        text: "0 Hz"
+                        font_style: "Caption"
+                    MDLabel:
+                        text: "30 Hz"
+                        halign: "center"
+                        font_style: "Caption"
+                    MDLabel:
+                        text: "60 Hz"
+                        halign: "right"
+                        font_style: "Caption"
+
+                MDRaisedButton:
+                    text: "APLICAR FREQUÊNCIA NO INVERSOR"
+                    pos_hint: {"center_x": 0.5}
+                    size_hint_x: 0.9
+                    md_bg_color: 0.20, 0.45, 0.65, 1
+                    on_release: root.enviar_frequencia()
+
+                MDSeparator:
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "60dp"
+
+                    MDTextField:
+                        id: acc_input
+                        hint_text: "ACC (10-60s)"
+                        text: str(root.acc_tempo)
+                        mode: "rectangle"
+
+                    MDTextField:
+                        id: dcc_input
+                        hint_text: "DCC (10-60s)"
+                        text: str(root.dcc_tempo)
+                        mode: "rectangle"
+
+                    MDRaisedButton:
+                        text: "ENVIAR\nRAMPAS"
+                        pos_hint: {"center_y": 0.5}
+                        on_release: root.enviar_rampas(acc_input.text, dcc_input.text)
+
+                Widget:
