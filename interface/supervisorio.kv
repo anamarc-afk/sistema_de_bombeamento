@@ -1,0 +1,1691 @@
+#:kivy 2.3.1
+#:import dp kivy.metrics.dp
+
+<CartaoAnalogicoISA101>:
+    style: "outlined"
+    theme_bg_color: "Custom"
+    md_bg_color: (0.98, 0.90, 0.90, 1) if root.em_alarme else ((0.96, 0.93, 0.88, 1) if root.desatualizado else (0.97, 0.98, 0.99, 1))
+    theme_line_color: "Custom"
+    line_color: (0.82, 0.16, 0.16, 1) if root.em_alarme else ((0.80, 0.50, 0.10, 1) if root.desatualizado else (0.48, 0.52, 0.56, 1))
+    radius: [dp(6)]
+    orientation: "vertical"
+    padding: dp(8), dp(6)
+    spacing: dp(2)
+    size_hint_y: None
+    height: dp(82)
+
+    MDBoxLayout:
+        size_hint_y: None
+        height: dp(16)
+        MDLabel:
+            text: ("! " + root.titulo) if root.em_alarme else root.titulo
+            font_size: "11sp"
+            bold: True
+            theme_text_color: "Custom"
+            text_color: (0.76, 0.14, 0.14, 1) if root.em_alarme else (0.25, 0.28, 0.32, 1)
+        MDLabel:
+            text: root.escala_txt
+            font_size: "10sp"
+            halign: "right"
+            theme_text_color: "Custom"
+            text_color: 0.42, 0.45, 0.48, 1
+
+    MDLabel:
+        text: root.valor_txt
+        font_size: "17sp"
+        bold: True
+        halign: "center"
+        size_hint_y: None
+        height: dp(24)
+        theme_text_color: "Custom"
+        text_color: (0.76, 0.14, 0.14, 1) if root.em_alarme else ((0.65, 0.40, 0.08, 1) if root.desatualizado else (0.10, 0.12, 0.15, 1))
+
+    Widget:
+        size_hint_y: None
+        height: dp(22)
+        canvas:
+            Color:
+                rgba: 0.75, 0.77, 0.80, 1
+            Rectangle:
+                pos: self.x, self.y + dp(9)
+                size: self.width, dp(7)
+            Color:
+                rgba: 0.72, 0.82, 0.90, 1
+            Rectangle:
+                pos: self.x + self.width * root.norm_min_frac, self.y + dp(9)
+                size: self.width * max(0.01, root.norm_max_frac - root.norm_min_frac), dp(7)
+            Color:
+                rgba: 0.30, 0.33, 0.36, 1
+            Line:
+                rectangle: (self.x, self.y + dp(9), self.width, dp(7))
+                width: 1
+            Color:
+                rgba: (0.82, 0.16, 0.16, 1) if root.em_alarme else (0.14, 0.22, 0.30, 1)
+            Triangle:
+                points:
+                    [
+                    self.x + self.width * root.valor_frac, self.y + dp(9),
+                    self.x + self.width * root.valor_frac - dp(4.5), self.y + dp(1),
+                    self.x + self.width * root.valor_frac + dp(4.5), self.y + dp(1),
+                    ]
+
+
+<CartaoTagISA101>:
+    style: "outlined"
+    theme_bg_color: "Custom"
+    md_bg_color: (0.98, 0.90, 0.90, 1) if root.em_alarme else ((0.96, 0.93, 0.88, 1) if root.desatualizado else (0.97, 0.98, 0.99, 1))
+    theme_line_color: "Custom"
+    line_color: (0.82, 0.16, 0.16, 1) if root.em_alarme else ((0.80, 0.50, 0.10, 1) if root.desatualizado else (0.55, 0.58, 0.62, 1))
+    radius: [dp(6)]
+    orientation: "vertical"
+    padding: dp(8), dp(5)
+    spacing: dp(2)
+    size_hint_y: None
+    height: dp(62)
+
+    MDBoxLayout:
+        size_hint_y: None
+        height: dp(16)
+        MDLabel:
+            text: ("! " + root.titulo) if root.em_alarme else root.titulo
+            font_size: "10.5sp"
+            bold: True
+            theme_text_color: "Custom"
+            text_color: (0.76, 0.14, 0.14, 1) if root.em_alarme else (0.28, 0.31, 0.35, 1)
+        MDLabel:
+            text: root.faixa_txt
+            font_size: "9.5sp"
+            halign: "right"
+            theme_text_color: "Custom"
+            text_color: 0.45, 0.48, 0.52, 1
+
+    MDLabel:
+        text: root.valor_txt
+        font_size: "15sp"
+        bold: True
+        halign: "center"
+        theme_text_color: "Custom"
+        text_color: (0.76, 0.14, 0.14, 1) if root.em_alarme else ((0.65, 0.40, 0.08, 1) if root.desatualizado else (0.10, 0.12, 0.15, 1))
+
+
+<LedEstadoISA101>:
+    orientation: "horizontal"
+    size_hint_y: None
+    height: dp(24)
+    spacing: dp(6)
+    padding: dp(6), dp(2)
+
+    Widget:
+        size_hint: None, None
+        size: dp(11), dp(11)
+        pos_hint: {"center_y": 0.5}
+        canvas:
+            Color:
+                rgba: (0.82, 0.16, 0.16, 1) if (root.ativo and root.critico) else ((0.20, 0.45, 0.65, 1) if root.ativo else (0.68, 0.70, 0.73, 1))
+            Ellipse:
+                pos: self.pos
+                size: self.size
+
+    MDLabel:
+        text: root.texto
+        font_size: "11sp"
+        bold: root.ativo
+        theme_text_color: "Custom"
+        text_color: (0.78, 0.14, 0.14, 1) if (root.ativo and root.critico) else ((0.12, 0.16, 0.20, 1) if root.ativo else (0.42, 0.45, 0.48, 1))
+
+
+<BotaoNav@MDButton>:
+    tela_destino: ""
+    texto_btn: ""
+    style: "filled"
+    theme_width: "Custom"
+    size_hint_x: 1
+    size_hint_y: None
+    height: dp(36)
+    radius: [dp(5)]
+    theme_bg_color: "Custom"
+    md_bg_color: (0.20, 0.42, 0.60, 1) if app.tela_atual == root.tela_destino else (0.88, 0.89, 0.91, 1)
+    on_release: app.mudar_tela(root.tela_destino)
+
+    MDButtonText:
+        text: root.texto_btn
+        font_size: "12sp"
+        bold: True
+        theme_text_color: "Custom"
+        text_color: (1, 1, 1, 1) if app.tela_atual == root.tela_destino else (0.16, 0.18, 0.22, 1)
+
+
+MDScreen:
+    md_bg_color: 0.87, 0.88, 0.90, 1
+
+    MDBoxLayout:
+        orientation: "vertical"
+
+        # ------------------------------------------------------------------
+        # BARRA SUPERIOR FIXA (AMBIENTE + STATUS DE COMUNICAÇÃO)
+        # ------------------------------------------------------------------
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            padding: dp(12), dp(6)
+            spacing: dp(8)
+            md_bg_color: 0.20, 0.23, 0.26, 1
+
+            MDLabel:
+                text: "SUPERVISÓRIO · SISTEMA DE BOMBEAMENTO (ISA-101)"
+                font_size: "14sp"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: 0.96, 0.97, 0.98, 1
+
+            MDCard:
+                style: "filled"
+                theme_bg_color: "Custom"
+                md_bg_color: (0.24, 0.42, 0.56, 1) if app.ambiente_ativo == "SIMULADOR" else (0.35, 0.39, 0.43, 1)
+                size_hint: None, None
+                size: dp(235), dp(34)
+                radius: [dp(5)]
+                pos_hint: {"center_y": 0.5}
+                padding: dp(8), 0
+
+                MDLabel:
+                    text: f"AMBIENTE: {app.ambiente_ativo} ({app.ip_atual}:{app.porta_atual})"
+                    font_size: "11sp"
+                    bold: True
+                    halign: "center"
+                    theme_text_color: "Custom"
+                    text_color: 1, 1, 1, 1
+
+            MDCard:
+                style: "filled"
+                theme_bg_color: "Custom"
+                md_bg_color: app.status_cor
+                size_hint: None, None
+                size: dp(330), dp(34)
+                radius: [dp(5)]
+                pos_hint: {"center_y": 0.5}
+                padding: dp(8), 0
+
+                MDLabel:
+                    text: app.status_texto
+                    font_size: "11sp"
+                    bold: True
+                    halign: "center"
+                    theme_text_color: "Custom"
+                    text_color: 1, 1, 1, 1
+
+        # ------------------------------------------------------------------
+        # BARRA DE ALARME / INTEGRIDADE DE DADOS (ISA-101)
+        # ------------------------------------------------------------------
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(30)
+            padding: dp(12), dp(2)
+            spacing: dp(10)
+            md_bg_color: app.alarme_barra_cor
+
+            MDLabel:
+                text: app.alarme_barra_txt
+                font_size: "11.5sp"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: app.alarme_barra_texto_cor
+
+            MDLabel:
+                text: f"Scan: {app.scan_time:.1f}s | Base: {app.base_endereco} | Float: {app.ordem_float.upper()}"
+                font_size: "11sp"
+                halign: "right"
+                size_hint_x: None
+                width: dp(270)
+                theme_text_color: "Custom"
+                text_color: app.alarme_barra_texto_cor
+
+        # ------------------------------------------------------------------
+        # NAVEGAÇÃO ENTRE TELAS
+        # ------------------------------------------------------------------
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(46)
+            padding: dp(10), dp(5)
+            spacing: dp(6)
+            md_bg_color: 0.79, 0.81, 0.83, 1
+
+            BotaoNav:
+                tela_destino: "operacao"
+                texto_btn: "OPERAÇÃO"
+            BotaoNav:
+                tela_destino: "acionamento"
+                texto_btn: "ACIONAMENTO"
+            BotaoNav:
+                tela_destino: "controle"
+                texto_btn: "CONTROLE (PI)"
+            BotaoNav:
+                tela_destino: "tendencias"
+                texto_btn: "TENDÊNCIAS"
+            BotaoNav:
+                tela_destino: "diagnostico"
+                texto_btn: "DIAGNÓSTICO"
+            BotaoNav:
+                tela_destino: "historico"
+                texto_btn: "HISTÓRICO"
+            BotaoNav:
+                tela_destino: "conexao"
+                texto_btn: "CONEXÃO"
+
+        # ------------------------------------------------------------------
+        # GERENCIADOR DE TELAS
+        # ------------------------------------------------------------------
+        MDScreenManager:
+            id: sm
+
+            # ==============================================================
+            # TELA 1: OPERAÇÃO (SINÓTICO + VARIÁVEIS PRIORITÁRIAS)
+            # ==============================================================
+            MDScreen:
+                name: "operacao"
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    padding: dp(10)
+                    spacing: dp(10)
+
+                    # Coluna esquerda/central: Sinótico + Comando vs Retorno
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        size_hint_x: 0.56
+                        spacing: dp(8)
+
+                        MDCard:
+                            style: "outlined"
+                            theme_bg_color: "Custom"
+                            md_bg_color: 0.91, 0.92, 0.93, 1
+                            theme_line_color: "Custom"
+                            line_color: 0.55, 0.58, 0.62, 1
+                            radius: [dp(8)]
+                            padding: dp(6)
+
+                            FloatLayout:
+                                SinoticoBombeamento:
+                                    pos_hint: {"x": 0, "y": 0}
+                                    size_hint: 1, 1
+                                    bomba_ligada: app.bomba_ligada
+                                    em_fluxo: app.em_fluxo
+                                    divergencia: app.divergencia_comando
+                                    desatualizado: app.dados_desatualizados
+                                    nivel_sup_pct: app.nivel_tanque
+                                    nivel_inf_alto: app.inf_alto
+                                    nivel_inf_baixo: app.inf_baixo
+
+                                MDLabel:
+                                    text: "RESERVATÓRIO\nINFERIOR"
+                                    font_size: "10.5sp"
+                                    bold: True
+                                    halign: "center"
+                                    size_hint: None, None
+                                    size: dp(120), dp(32)
+                                    pos_hint: {"center_x": 0.165, "center_y": 0.49}
+                                    theme_text_color: "Custom"
+                                    text_color: 0.18, 0.20, 0.23, 1
+
+                                MDLabel:
+                                    text: f"TANQUE SUPERIOR\nLIT-01: {app.lit_txt}"
+                                    font_size: "11sp"
+                                    bold: True
+                                    halign: "center"
+                                    size_hint: None, None
+                                    size: dp(150), dp(34)
+                                    pos_hint: {"center_x": 0.77, "center_y": 0.92}
+                                    theme_text_color: "Custom"
+                                    text_color: 0.18, 0.20, 0.23, 1
+
+                                MDLabel:
+                                    text: f"BOMBA: {app.estado_bomba_txt}\n{app.driver_confirmado_txt}"
+                                    font_size: "11sp"
+                                    bold: True
+                                    halign: "center"
+                                    size_hint: None, None
+                                    size: dp(210), dp(34)
+                                    pos_hint: {"center_x": 0.46, "center_y": 0.08}
+                                    theme_text_color: "Custom"
+                                    text_color: (0.76, 0.14, 0.14, 1) if app.divergencia_comando else (0.14, 0.18, 0.22, 1)
+
+                                MDLabel:
+                                    text: f"FIT-01: {app.fit_txt}\nPIT-01: {app.pit_txt}"
+                                    font_size: "11sp"
+                                    bold: True
+                                    halign: "center"
+                                    size_hint: None, None
+                                    size: dp(145), dp(34)
+                                    pos_hint: {"center_x": 0.56, "center_y": 0.87}
+                                    theme_text_color: "Custom"
+                                    text_color: 0.14, 0.22, 0.30, 1
+
+                        # Faixa inferior esquerda: Solicitado vs Retorno + Volume + Sensores
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(132)
+                            spacing: dp(8)
+
+                            # Solicitado vs Confirmado
+                            MDCard:
+                                style: "outlined"
+                                theme_bg_color: "Custom"
+                                md_bg_color: (0.98, 0.88, 0.88, 1) if app.divergencia_comando else (0.96, 0.97, 0.98, 1)
+                                theme_line_color: "Custom"
+                                line_color: (0.82, 0.16, 0.16, 1) if app.divergencia_comando else (0.50, 0.54, 0.58, 1)
+                                radius: [dp(6)]
+                                orientation: "vertical"
+                                padding: dp(8)
+                                spacing: dp(3)
+                                size_hint_x: 0.45
+
+                                MDLabel:
+                                    text: "COMANDO SOLICITADO vs. RETORNO"
+                                    font_size: "10.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 0.22, 0.25, 0.29, 1
+                                MDLabel:
+                                    text: f"Solicitado: {app.comando_solicitado_txt}"
+                                    font_size: "11sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.15, 0.18, 0.22, 1
+                                MDLabel:
+                                    text: f"Retorno CLP: {app.driver_confirmado_txt}"
+                                    font_size: "11sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 0.14, 0.30, 0.44, 1
+                                MDLabel:
+                                    text: f"Motor (1328.6): {app.motor_bit6_txt}"
+                                    font_size: "10.5sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.25, 0.28, 0.32, 1
+                                MDLabel:
+                                    text: "! DIVERGÊNCIA COMANDO/RETORNO" if app.divergencia_comando else f"Estado: {app.estado_bomba_txt}"
+                                    font_size: "10.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: (0.78, 0.14, 0.14, 1) if app.divergencia_comando else (0.20, 0.36, 0.48, 1)
+
+                            # Volume bombeado + Controle
+                            MDCard:
+                                style: "outlined"
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.96, 0.97, 0.98, 1
+                                theme_line_color: "Custom"
+                                line_color: 0.50, 0.54, 0.58, 1
+                                radius: [dp(6)]
+                                orientation: "vertical"
+                                padding: dp(8)
+                                spacing: dp(3)
+                                size_hint_x: 0.28
+
+                                MDLabel:
+                                    text: "VOLUME BOMBEADO"
+                                    font_size: "10.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 0.22, 0.25, 0.29, 1
+                                MDLabel:
+                                    text: app.volume_txt
+                                    font_size: "14sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 0.14, 0.28, 0.42, 1
+                                MDLabel:
+                                    text: f"Energia: {app.energia_txt}"
+                                    font_size: "10.5sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.25, 0.28, 0.32, 1
+                                MDLabel:
+                                    text: f"Malha PI: {app.controle_resumo_txt}"
+                                    font_size: "10.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: (0.14, 0.38, 0.54, 1) if app.controle_ativo else (0.35, 0.38, 0.42, 1)
+
+                            # Sensores discretos de nível (Reg 716)
+                            MDCard:
+                                style: "outlined"
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.96, 0.97, 0.98, 1
+                                theme_line_color: "Custom"
+                                line_color: 0.50, 0.54, 0.58, 1
+                                radius: [dp(6)]
+                                orientation: "vertical"
+                                padding: dp(6)
+                                spacing: dp(1)
+                                size_hint_x: 0.27
+
+                                MDLabel:
+                                    text: "SENSORES NÍVEL (716)"
+                                    font_size: "10sp"
+                                    bold: True
+                                    size_hint_y: None
+                                    height: dp(16)
+                                    theme_text_color: "Custom"
+                                    text_color: 0.22, 0.25, 0.29, 1
+                                LedEstadoISA101:
+                                    texto: "! Sup NAA (95%)" if app.sup_muito_alto else "Sup NAA: Normal"
+                                    ativo: app.sup_muito_alto
+                                    critico: True
+                                LedEstadoISA101:
+                                    texto: "Sup NA: Ativo" if app.sup_alto else "Sup NA: Normal"
+                                    ativo: app.sup_alto
+                                LedEstadoISA101:
+                                    texto: "Sup NB: Baixo" if app.sup_baixo else "Sup NB: Normal"
+                                    ativo: app.sup_baixo
+                                LedEstadoISA101:
+                                    texto: "! Inf NB: Crítico" if app.inf_baixo else "Inf NB: Normal"
+                                    ativo: app.inf_baixo
+                                    critico: True
+
+                    # Coluna direita: Painel das Variáveis Prioritárias
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        size_hint_x: 0.44
+                        spacing: dp(6)
+
+                        MDLabel:
+                            text: "GRANDEZAS PRIORITÁRIAS (ESCALA E FAIXA ISA-101)"
+                            font_size: "11.5sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(20)
+                            theme_text_color: "Custom"
+                            text_color: 0.20, 0.23, 0.27, 1
+
+                        CartaoAnalogicoISA101:
+                            titulo: "NÍVEL TANQUE SUPERIOR (LIT-01)"
+                            valor_txt: app.lit_txt
+                            escala_txt: "0 - 100 % (Normal 15-80%)"
+                            valor_frac: app.lit_frac
+                            norm_min_frac: 0.15
+                            norm_max_frac: 0.80
+                            em_alarme: app.lit_alarme
+                            desatualizado: app.dados_desatualizados
+
+                        MDGridLayout:
+                            cols: 2
+                            spacing: dp(6)
+                            size_hint_y: None
+                            height: dp(170)
+
+                            CartaoAnalogicoISA101:
+                                titulo: "VAZÃO (FIT-01)"
+                                valor_txt: app.fit_txt
+                                escala_txt: "0 - 15 m³/h"
+                                valor_frac: app.fit_frac
+                                norm_min_frac: 0.0
+                                norm_max_frac: 0.80
+                                em_alarme: app.fit_alarme
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoAnalogicoISA101:
+                                titulo: "PRESSÃO (PIT-01)"
+                                valor_txt: app.pit_txt
+                                escala_txt: "0 - 5 kgf/cm²"
+                                valor_frac: app.pit_frac
+                                norm_min_frac: 0.06
+                                norm_max_frac: 0.76
+                                em_alarme: app.pit_alarme
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoAnalogicoISA101:
+                                titulo: "ROTAÇÃO (ENCODER)"
+                                valor_txt: app.rpm_txt
+                                escala_txt: "0 - 2000 RPM"
+                                valor_frac: app.rpm_frac
+                                norm_min_frac: 0.0
+                                norm_max_frac: 0.90
+                                em_alarme: app.rpm_alarme
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoAnalogicoISA101:
+                                titulo: "TORQUE"
+                                valor_txt: app.torque_txt
+                                escala_txt: "0 - 30 N·m"
+                                valor_frac: app.torque_frac
+                                norm_min_frac: 0.0
+                                norm_max_frac: 0.67
+                                em_alarme: app.torque_alarme
+                                desatualizado: app.dados_desatualizados
+
+                        MDGridLayout:
+                            cols: 2
+                            spacing: dp(6)
+                            size_hint_y: None
+                            height: dp(130)
+
+                            CartaoTagISA101:
+                                titulo: "TEMP. ENROL. R"
+                                valor_txt: app.temp_r_txt
+                                faixa_txt: "0-120 °C (Alm >=85)"
+                                em_alarme: app.temp_r_alarme
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoTagISA101:
+                                titulo: "TEMP. ENROL. S"
+                                valor_txt: app.temp_s_txt
+                                faixa_txt: "0-120 °C (Alm >=85)"
+                                em_alarme: app.temp_s_alarme
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoTagISA101:
+                                titulo: "TEMP. ENROL. T"
+                                valor_txt: app.temp_t_txt
+                                faixa_txt: "0-120 °C (Alm >=85)"
+                                em_alarme: app.temp_t_alarme
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoTagISA101:
+                                titulo: "TEMP. CARCAÇA"
+                                valor_txt: app.temp_carc_txt
+                                faixa_txt: "0-110 °C (Alm >=80)"
+                                em_alarme: app.temp_carc_alarme
+                                desatualizado: app.dados_desatualizados
+
+                        MDGridLayout:
+                            cols: 3
+                            spacing: dp(6)
+                            size_hint_y: None
+                            height: dp(66)
+
+                            CartaoTagISA101:
+                                titulo: "FREQ. INV."
+                                valor_txt: app.freq_inv_txt
+                                faixa_txt: "0-60 Hz"
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoTagISA101:
+                                titulo: "POT. ATIVA"
+                                valor_txt: app.potencia_txt
+                                faixa_txt: "Reg 855"
+                                desatualizado: app.dados_desatualizados
+
+                            CartaoTagISA101:
+                                titulo: "CORR. MÉDIA"
+                                valor_txt: app.corr_med_txt
+                                faixa_txt: "0-14 A"
+                                em_alarme: app.corr_alarme
+                                desatualizado: app.dados_desatualizados
+
+                        Widget:
+
+            # ==============================================================
+            # TELA 2: ACIONAMENTO E CONTROLE MANUAL DA PARTIDA
+            # ==============================================================
+            MDScreen:
+                name: "acionamento"
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    padding: dp(14)
+                    spacing: dp(14)
+
+                    # Coluna esquerda: seleção de partida e partida/parada
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        orientation: "vertical"
+                        padding: dp(16)
+                        spacing: dp(10)
+                        size_hint_x: 0.52
+
+                        MDLabel:
+                            text: "SELEÇÃO DO TIPO DE PARTIDA E COMANDO DA BOMBA"
+                            font_size: "14sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(24)
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.17, 0.21, 1
+
+                        MDLabel:
+                            text: f"Solicitado: {app.comando_solicitado_txt}"
+                            font_size: "12sp"
+                            size_hint_y: None
+                            height: dp(20)
+                            theme_text_color: "Custom"
+                            text_color: 0.30, 0.34, 0.38, 1
+
+                        MDLabel:
+                            text: f"Confirmado pelo CLP (Reg 1216 / 886-890): {app.driver_confirmado_txt}"
+                            font_size: "13sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(22)
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.30, 0.44, 1
+
+                        MDBoxLayout:
+                            spacing: dp(8)
+                            size_hint_y: None
+                            height: dp(48)
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(44)
+                                theme_bg_color: "Custom"
+                                md_bg_color: (0.20, 0.42, 0.60, 1) if app.driver_solicitado_cod == 1 else (0.80, 0.82, 0.84, 1)
+                                disabled: (not app.comandos_permitidos) or app.controle_ativo
+                                on_release: app.selecionar_partida(1)
+                                MDButtonText:
+                                    text: "SOFT-START (1)"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: (1, 1, 1, 1) if app.driver_solicitado_cod == 1 else (0.16, 0.18, 0.22, 1)
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(44)
+                                theme_bg_color: "Custom"
+                                md_bg_color: (0.20, 0.42, 0.60, 1) if app.driver_solicitado_cod == 2 else (0.80, 0.82, 0.84, 1)
+                                disabled: (not app.comandos_permitidos) or app.controle_ativo
+                                on_release: app.selecionar_partida(2)
+                                MDButtonText:
+                                    text: "INVERSOR (2)"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: (1, 1, 1, 1) if app.driver_solicitado_cod == 2 else (0.16, 0.18, 0.22, 1)
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(44)
+                                theme_bg_color: "Custom"
+                                md_bg_color: (0.20, 0.42, 0.60, 1) if app.driver_solicitado_cod == 3 else (0.80, 0.82, 0.84, 1)
+                                disabled: (not app.comandos_permitidos) or app.controle_ativo
+                                on_release: app.selecionar_partida(3)
+                                MDButtonText:
+                                    text: "DIRETA (3)"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: (1, 1, 1, 1) if app.driver_solicitado_cod == 3 else (0.16, 0.18, 0.22, 1)
+
+                        MDCard:
+                            style: "outlined"
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.98, 0.98, 0.99, 1) if app.bomba_ligada else (0.84, 0.86, 0.88, 1)
+                            theme_line_color: "Custom"
+                            line_color: (0.82, 0.16, 0.16, 1) if app.divergencia_comando else (0.45, 0.48, 0.52, 1)
+                            size_hint_y: None
+                            height: dp(54)
+                            padding: dp(10)
+
+                            MDLabel:
+                                text: f"ESTADO DA BOMBA: {app.estado_bomba_txt} | Motor 1328.6: {app.motor_bit6_txt}"
+                                font_size: "13sp"
+                                bold: True
+                                halign: "center"
+                                theme_text_color: "Custom"
+                                text_color: 0.12, 0.14, 0.17, 1
+
+                        MDBoxLayout:
+                            spacing: dp(8)
+                            size_hint_y: None
+                            height: dp(48)
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(44)
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.20, 0.42, 0.60, 1
+                                disabled: not app.comandos_permitidos
+                                on_release: app.comandar_bomba(1)
+                                MDButtonText:
+                                    text: "LIGAR (1)"
+                                    font_size: "12.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(44)
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.34, 0.37, 0.41, 1
+                                disabled: not app.comandos_permitidos
+                                on_release: app.comandar_bomba(0)
+                                MDButtonText:
+                                    text: "DESLIGAR (0)"
+                                    font_size: "12.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(44)
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.68, 0.46, 0.14, 1
+                                disabled: not app.comandos_permitidos
+                                on_release: app.comandar_bomba(2)
+                                MDButtonText:
+                                    text: "RESET (2)"
+                                    font_size: "12.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                        MDLabel:
+                            text: f"Retorno da fila de comandos: {app.ultimo_ack_txt}"
+                            font_size: "12sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.25, 0.28, 0.32, 1
+
+                        MDLabel:
+                            text: "Nota: Novos comandos são bloqueados automaticamente na perda de comunicação ou com dados desatualizados."
+                            font_size: "11sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.48, 0.52, 1
+
+                    # Coluna direita: Inversor ATV31 (Frequência e Rampas)
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        orientation: "vertical"
+                        padding: dp(16)
+                        spacing: dp(10)
+                        size_hint_x: 0.48
+                        disabled: (not app.comandos_permitidos) or (app.driver_solicitado_cod != 2)
+
+                        MDLabel:
+                            text: "PARÂMETROS DO INVERSOR ATV31 (0 - 60 Hz)"
+                            font_size: "14sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(24)
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.17, 0.21, 1
+
+                        MDLabel:
+                            text: f"Frequência selecionada: {app.freq_manual_hz:.1f} Hz  |  Lida (1313): {app.freq_inv_txt}"
+                            font_size: "13sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(24)
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.30, 0.44, 1
+
+                        MDSlider:
+                            id: slider_freq_manual
+                            min: 0
+                            max: 60
+                            step: 0.5
+                            value: app.freq_manual_hz
+                            size_hint_y: None
+                            height: dp(36)
+                            on_value: app.atualizar_slider_freq(self.value)
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(48)
+                            spacing: dp(10)
+
+                            MDTextField:
+                                id: input_freq_manual
+                                mode: "outlined"
+                                text: f"{app.freq_manual_hz:.1f}"
+                                size_hint_x: 0.40
+                                MDTextFieldHintText:
+                                    text: "Freq (0-60 Hz)"
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 0.60
+                                height: dp(44)
+                                pos_hint: {"center_y": 0.5}
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.20, 0.42, 0.60, 1
+                                disabled: app.controle_ativo
+                                on_release: app.enviar_frequencia_manual(input_freq_manual.text)
+                                MDButtonText:
+                                    text: "APLICAR FREQUÊNCIA"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                        MDLabel:
+                            text: "Rampas de aceleração e desaceleração (10 a 60 s):"
+                            font_size: "12sp"
+                            size_hint_y: None
+                            height: dp(22)
+                            theme_text_color: "Custom"
+                            text_color: 0.25, 0.28, 0.32, 1
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(54)
+                            spacing: dp(10)
+
+                            MDTextField:
+                                id: input_acc
+                                mode: "outlined"
+                                text: str(app.acc_tempo)
+                                MDTextFieldHintText:
+                                    text: "ACC (10-60s)"
+
+                            MDTextField:
+                                id: input_dcc
+                                mode: "outlined"
+                                text: str(app.dcc_tempo)
+                                MDTextFieldHintText:
+                                    text: "DCC (10-60s)"
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 0.85
+                                height: dp(44)
+                                pos_hint: {"center_y": 0.5}
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.34, 0.37, 0.41, 1
+                                on_release: app.enviar_rampas(input_acc.text, input_dcc.text)
+                                MDButtonText:
+                                    text: "ENVIAR RAMPAS"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                        MDLabel:
+                            text: "Aviso: Com malha fechada (PI) ativa, a frequência é ajustada automaticamente pelo controlador de nível." if app.controle_ativo else "Disponível apenas quando o acionamento selecionado for INVERSOR (2)."
+                            font_size: "11.5sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.42, 0.45, 0.49, 1
+
+            # ==============================================================
+            # TELA 3: ESTRATÉGIA DE CONTROLE (MALHA FECHADA PI + VOLUME)
+            # ==============================================================
+            MDScreen:
+                name: "controle"
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    padding: dp(12)
+                    spacing: dp(12)
+
+                    # Configuração da Estratégia A
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        orientation: "vertical"
+                        padding: dp(12)
+                        spacing: dp(8)
+                        size_hint_x: 0.42
+
+                        MDLabel:
+                            text: "ESTRATÉGIA A: CONTROLE DE NÍVEL EM MALHA FECHADA (PI)"
+                            font_size: "13sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(22)
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.17, 0.21, 1
+
+                        MDLabel:
+                            text: "Atuação via frequência do inversor (Reg 1313, 0-60 Hz), pois bc.sp_pid (1302) está inoperante na bancada."
+                            font_size: "11sp"
+                            size_hint_y: None
+                            height: dp(30)
+                            theme_text_color: "Custom"
+                            text_color: 0.35, 0.38, 0.42, 1
+
+                        MDCard:
+                            style: "outlined"
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.98, 0.89, 0.89, 1) if not app.controle_permitido else (0.91, 0.95, 0.98, 1)
+                            theme_line_color: "Custom"
+                            line_color: (0.80, 0.16, 0.16, 1) if not app.controle_permitido else (0.20, 0.42, 0.60, 1)
+                            size_hint_y: None
+                            height: dp(40)
+                            padding: dp(8)
+
+                            MDLabel:
+                                text: app.controle_permissao_txt
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: (0.76, 0.14, 0.14, 1) if not app.controle_permitido else (0.14, 0.30, 0.44, 1)
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(50)
+                            spacing: dp(8)
+
+                            MDTextField:
+                                id: ctrl_ref
+                                mode: "outlined"
+                                text: f"{app.controle_ref_pct:.1f}"
+                                MDTextFieldHintText:
+                                    text: "Referência Nível (%)"
+
+                            MDTextField:
+                                id: ctrl_kp
+                                mode: "outlined"
+                                text: f"{app.controle_kp:.2f}"
+                                MDTextFieldHintText:
+                                    text: "Ganho Kp"
+
+                            MDTextField:
+                                id: ctrl_ki
+                                mode: "outlined"
+                                text: f"{app.controle_ki:.3f}"
+                                MDTextFieldHintText:
+                                    text: "Ganho Ki"
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(50)
+                            spacing: dp(8)
+
+                            MDTextField:
+                                id: ctrl_fmin
+                                mode: "outlined"
+                                text: f"{app.controle_fmin:.1f}"
+                                MDTextFieldHintText:
+                                    text: "Freq Mín (Hz)"
+
+                            MDTextField:
+                                id: ctrl_fmax
+                                mode: "outlined"
+                                text: f"{app.controle_fmax:.1f}"
+                                MDTextFieldHintText:
+                                    text: "Freq Máx (Hz)"
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(42)
+                                pos_hint: {"center_y": 0.5}
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.34, 0.37, 0.41, 1
+                                on_release: app.aplicar_parametros_controle(ctrl_ref.text, ctrl_kp.text, ctrl_ki.text, ctrl_fmin.text, ctrl_fmax.text)
+                                MDButtonText:
+                                    text: "APLICAR"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(36)
+                            spacing: dp(6)
+
+                            MDLabel:
+                                text: "Degrau rápido:"
+                                font_size: "11sp"
+                                size_hint_x: None
+                                width: dp(86)
+                                theme_text_color: "Custom"
+                                text_color: 0.28, 0.31, 0.35, 1
+
+                            MDButton:
+                                style: "outlined"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(32)
+                                on_release: ctrl_ref.text = "40.0"; app.aplicar_parametros_controle("40.0", ctrl_kp.text, ctrl_ki.text, ctrl_fmin.text, ctrl_fmax.text)
+                                MDButtonText:
+                                    text: "40%"
+                                    font_size: "11.5sp"
+                            MDButton:
+                                style: "outlined"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(32)
+                                on_release: ctrl_ref.text = "55.0"; app.aplicar_parametros_controle("55.0", ctrl_kp.text, ctrl_ki.text, ctrl_fmin.text, ctrl_fmax.text)
+                                MDButtonText:
+                                    text: "55%"
+                                    font_size: "11.5sp"
+                            MDButton:
+                                style: "outlined"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(32)
+                                on_release: ctrl_ref.text = "70.0"; app.aplicar_parametros_controle("70.0", ctrl_kp.text, ctrl_ki.text, ctrl_fmin.text, ctrl_fmax.text)
+                                MDButtonText:
+                                    text: "70%"
+                                    font_size: "11.5sp"
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(44)
+                            spacing: dp(8)
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 0.65
+                                height: dp(42)
+                                theme_bg_color: "Custom"
+                                md_bg_color: (0.76, 0.22, 0.22, 1) if app.controle_ativo else (0.20, 0.42, 0.60, 1)
+                                disabled: (not app.controle_permitido) and (not app.controle_ativo)
+                                on_release: app.alternar_controle_automatico()
+                                MDButtonText:
+                                    text: "DESATIVAR MALHA FECHADA" if app.controle_ativo else "ATIVAR MALHA FECHADA (PI)"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 0.35
+                                height: dp(42)
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.42, 0.45, 0.48, 1
+                                on_release: app.zerar_integral_controle()
+                                MDButtonText:
+                                    text: "ZERAR PI"
+                                    font_size: "11.5sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                        MDCard:
+                            style: "outlined"
+                            theme_bg_color: "Custom"
+                            md_bg_color: 0.93, 0.94, 0.96, 1
+                            theme_line_color: "Custom"
+                            line_color: 0.58, 0.61, 0.65, 1
+                            padding: dp(8)
+                            orientation: "vertical"
+                            spacing: dp(3)
+
+                            MDLabel:
+                                text: f"Nível Atual: {app.lit_txt}  |  Ref: {app.controle_ref_pct:.1f}%  |  Saída PI: {app.controle_saida_hz:.1f} Hz"
+                                font_size: "12sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 0.14, 0.18, 0.22, 1
+                            MDLabel:
+                                text: f"Volume Bombeado Acumulado: {app.volume_txt}"
+                                font_size: "13sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 0.14, 0.30, 0.44, 1
+                            MDBoxLayout:
+                                size_hint_y: None
+                                height: dp(32)
+                                spacing: dp(8)
+                                MDLabel:
+                                    text: f"Energia Ativa Integrada: {app.energia_txt}"
+                                    font_size: "11.5sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.25, 0.28, 0.32, 1
+                                MDButton:
+                                    style: "outlined"
+                                    theme_width: "Custom"
+                                    size_hint_x: None
+                                    width: dp(120)
+                                    height: dp(30)
+                                    on_release: app.zerar_volume()
+                                    MDButtonText:
+                                        text: "ZERAR VOLUME"
+                                        font_size: "11sp"
+
+                    # Gráfico das curvas de nível, vazão e comando
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        padding: dp(8)
+                        size_hint_x: 0.58
+
+                        MDBoxLayout:
+                            id: container_grafico_controle
+                            orientation: "vertical"
+
+            # ==============================================================
+            # TELA 4: TENDÊNCIAS EM TEMPO REAL
+            # ==============================================================
+            MDScreen:
+                name: "tendencias"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: dp(10)
+                    spacing: dp(8)
+
+                    MDBoxLayout:
+                        size_hint_y: None
+                        height: dp(40)
+                        spacing: dp(6)
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "nivel" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("nivel")
+                            MDButtonText:
+                                text: "NÍVEL (%)"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "vazao" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("vazao")
+                            MDButtonText:
+                                text: "VAZÃO (m³/h)"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "pressao" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("pressao")
+                            MDButtonText:
+                                text: "PRESSÃO"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "rotacao_torque" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("rotacao_torque")
+                            MDButtonText:
+                                text: "RPM / TORQUE"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "temperaturas" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("temperaturas")
+                            MDButtonText:
+                                text: "TEMPERATURAS"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "frequencia" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("frequencia")
+                            MDButtonText:
+                                text: "FREQUÊNCIA"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "eletrica" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("eletrica")
+                            MDButtonText:
+                                text: "CORR. / DEM."
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(36)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.20, 0.42, 0.60, 1) if app.tendencia_ativa == "tensoes" else (0.36, 0.39, 0.43, 1)
+                            on_release: app.selecionar_tendencia("tensoes")
+                            MDButtonText:
+                                text: "TENSÕES (V)"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        padding: dp(8)
+
+                        MDBoxLayout:
+                            id: container_grafico_tendencias
+                            orientation: "vertical"
+
+            # ==============================================================
+            # TELA 5: DIAGNÓSTICO COMPLETO (TODAS AS 45 TAGS DO CLP)
+            # ==============================================================
+            MDScreen:
+                name: "diagnostico"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: dp(10)
+                    spacing: dp(8)
+
+                    MDLabel:
+                        text: "DIAGNÓSTICO COMPLETO — TODAS AS GRANDEZAS MONITORADAS (45 TAGS DO CLP)"
+                        font_size: "13sp"
+                        bold: True
+                        size_hint_y: None
+                        height: dp(22)
+                        theme_text_color: "Custom"
+                        text_color: 0.16, 0.19, 0.23, 1
+
+                    ScrollView:
+                        do_scroll_x: False
+
+                        MDGridLayout:
+                            id: grid_diagnostico
+                            cols: 4
+                            spacing: dp(8)
+                            size_hint_y: None
+                            height: self.minimum_height
+
+            # ==============================================================
+            # TELA 6: HISTÓRICO VIA ORM (SQLITE)
+            # ==============================================================
+            MDScreen:
+                name: "historico"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: dp(10)
+                    spacing: dp(8)
+
+                    MDBoxLayout:
+                        size_hint_y: None
+                        height: dp(54)
+                        spacing: dp(8)
+
+                        MDButton:
+                            id: btn_tag_historico
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 0.34
+                            height: dp(42)
+                            pos_hint: {"center_y": 0.5}
+                            theme_bg_color: "Custom"
+                            md_bg_color: 0.24, 0.27, 0.31, 1
+                            on_release: app.abrir_menu_tags_historico(self)
+                            MDButtonText:
+                                text: app.hist_tag_label
+                                font_size: "12sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDTextField:
+                            id: hist_inicio
+                            mode: "outlined"
+                            size_hint_x: 0.25
+                            MDTextFieldHintText:
+                                text: "Início (DD/MM/AAAA HH:MM:SS)"
+
+                        MDTextField:
+                            id: hist_fim
+                            mode: "outlined"
+                            size_hint_x: 0.25
+                            MDTextFieldHintText:
+                                text: "Fim (DD/MM/AAAA HH:MM:SS)"
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 0.16
+                            height: dp(42)
+                            pos_hint: {"center_y": 0.5}
+                            theme_bg_color: "Custom"
+                            md_bg_color: 0.20, 0.42, 0.60, 1
+                            on_release: app.consultar_historico(hist_inicio.text, hist_fim.text)
+                            MDButtonText:
+                                text: "CONSULTAR"
+                                font_size: "12sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                    MDBoxLayout:
+                        size_hint_y: None
+                        height: dp(36)
+                        spacing: dp(8)
+
+                        MDLabel:
+                            text: "Intervalo rápido:"
+                            font_size: "11.5sp"
+                            bold: True
+                            size_hint_x: None
+                            width: dp(105)
+                            theme_text_color: "Custom"
+                            text_color: 0.25, 0.28, 0.32, 1
+
+                        MDButton:
+                            style: "outlined"
+                            theme_width: "Custom"
+                            size_hint_x: None
+                            width: dp(90)
+                            height: dp(32)
+                            on_release: app.aplicar_intervalo_historico(5)
+                            MDButtonText:
+                                text: "5 MIN"
+                                font_size: "11.5sp"
+
+                        MDButton:
+                            style: "outlined"
+                            theme_width: "Custom"
+                            size_hint_x: None
+                            width: dp(90)
+                            height: dp(32)
+                            on_release: app.aplicar_intervalo_historico(15)
+                            MDButtonText:
+                                text: "15 MIN"
+                                font_size: "11.5sp"
+
+                        MDButton:
+                            style: "outlined"
+                            theme_width: "Custom"
+                            size_hint_x: None
+                            width: dp(90)
+                            height: dp(32)
+                            on_release: app.aplicar_intervalo_historico(60)
+                            MDButtonText:
+                                text: "1 HORA"
+                                font_size: "11.5sp"
+
+                        MDButton:
+                            style: "outlined"
+                            theme_width: "Custom"
+                            size_hint_x: None
+                            width: dp(95)
+                            height: dp(32)
+                            on_release: app.aplicar_intervalo_historico(1440)
+                            MDButtonText:
+                                text: "24 HORAS"
+                                font_size: "11.5sp"
+
+                        MDButton:
+                            style: "outlined"
+                            theme_width: "Custom"
+                            size_hint_x: None
+                            width: dp(90)
+                            height: dp(32)
+                            on_release: app.aplicar_intervalo_historico(0)
+                            MDButtonText:
+                                text: "TUDO"
+                                font_size: "11.5sp"
+
+                        MDLabel:
+                            text: app.hist_status_txt
+                            font_size: "11.5sp"
+                            halign: "right"
+                            theme_text_color: "Custom"
+                            text_color: 0.28, 0.31, 0.35, 1
+
+                    MDGridLayout:
+                        cols: 4
+                        spacing: dp(8)
+                        size_hint_y: None
+                        height: dp(62)
+
+                        CartaoTagISA101:
+                            titulo: "MÍNIMO"
+                            valor_txt: app.hist_min
+                            desatualizado: False
+                        CartaoTagISA101:
+                            titulo: "MÉDIA"
+                            valor_txt: app.hist_media
+                            desatualizado: False
+                        CartaoTagISA101:
+                            titulo: "MÁXIMO"
+                            valor_txt: app.hist_max
+                            desatualizado: False
+                        CartaoTagISA101:
+                            titulo: "AMOSTRAS"
+                            valor_txt: app.hist_amostras
+                            desatualizado: False
+
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        padding: dp(8)
+
+                        MDBoxLayout:
+                            id: container_grafico_historico
+                            orientation: "vertical"
+
+            # ==============================================================
+            # TELA 7: CONFIGURAÇÃO DA CONEXÃO MODBUS TCP
+            # ==============================================================
+            MDScreen:
+                name: "conexao"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: dp(20)
+                    spacing: dp(12)
+
+                    MDCard:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        md_bg_color: 0.96, 0.97, 0.98, 1
+                        theme_line_color: "Custom"
+                        line_color: 0.55, 0.58, 0.62, 1
+                        radius: [dp(8)]
+                        orientation: "vertical"
+                        padding: dp(18)
+                        spacing: dp(12)
+                        size_hint: 0.72, None
+                        height: dp(430)
+                        pos_hint: {"center_x": 0.5}
+
+                        MDLabel:
+                            text: "CONFIGURAÇÃO DA COMUNICAÇÃO MODBUS TCP"
+                            font_size: "14sp"
+                            bold: True
+                            size_hint_y: None
+                            height: dp(24)
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.17, 0.21, 1
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(40)
+                            spacing: dp(10)
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(36)
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.20, 0.42, 0.60, 1
+                                disabled: app.conectado
+                                on_release: app.aplicar_preset_ambiente("SIMULADOR")
+                                MDButtonText:
+                                    text: "PRESET SIMULADOR (127.0.0.1:5020)"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                            MDButton:
+                                style: "filled"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(36)
+                                theme_bg_color: "Custom"
+                                md_bg_color: 0.34, 0.37, 0.41, 1
+                                disabled: app.conectado
+                                on_release: app.aplicar_preset_ambiente("CLP")
+                                MDButtonText:
+                                    text: "PRESET CLP BANCADA (10.15.30.181:502)"
+                                    font_size: "12sp"
+                                    bold: True
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(54)
+                            spacing: dp(10)
+
+                            MDTextField:
+                                id: input_ip
+                                mode: "outlined"
+                                text: app.ip_atual
+                                disabled: app.conectado
+                                size_hint_x: 0.50
+                                MDTextFieldHintText:
+                                    text: "Endereço IP"
+
+                            MDTextField:
+                                id: input_porta
+                                mode: "outlined"
+                                text: app.porta_atual
+                                disabled: app.conectado
+                                size_hint_x: 0.25
+                                MDTextFieldHintText:
+                                    text: "Porta TCP"
+
+                            MDTextField:
+                                id: input_scan
+                                mode: "outlined"
+                                text: f"{app.scan_time:.1f}"
+                                disabled: app.conectado
+                                size_hint_x: 0.25
+                                MDTextFieldHintText:
+                                    text: "Scan Time (s)"
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: dp(40)
+                            spacing: dp(10)
+
+                            MDButton:
+                                style: "outlined"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(36)
+                                disabled: app.conectado
+                                on_release: app.alternar_ordem_float()
+                                MDButtonText:
+                                    text: f"Ordem Float32: {app.ordem_float.upper()}"
+                                    font_size: "12sp"
+
+                            MDButton:
+                                style: "outlined"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(36)
+                                disabled: app.conectado
+                                on_release: app.alternar_base_endereco()
+                                MDButtonText:
+                                    text: f"Base Endereço: {app.base_endereco}"
+                                    font_size: "12sp"
+
+                            MDButton:
+                                style: "outlined"
+                                theme_width: "Custom"
+                                size_hint_x: 1
+                                height: dp(36)
+                                on_release: app.alternar_polaridade_motor()
+                                MDButtonText:
+                                    text: "Bit 6 Motor: 0=Rodando" if app.motor_bit6_invertido else "Bit 6 Motor: 1=Rodando"
+                                    font_size: "12sp"
+
+                        MDButton:
+                            style: "filled"
+                            theme_width: "Custom"
+                            size_hint_x: 1
+                            height: dp(46)
+                            theme_bg_color: "Custom"
+                            md_bg_color: (0.76, 0.22, 0.22, 1) if app.conectado else (0.20, 0.42, 0.60, 1)
+                            on_release: app.alternar_conexao(input_ip.text, input_porta.text, input_scan.text)
+                            MDButtonText:
+                                text: "DESCONECTAR" if app.conectado else "CONECTAR AO SERVIDOR MODBUS"
+                                font_size: "13sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                        MDLabel:
+                            text: f"Estado atual: {app.status_texto}"
+                            font_size: "13sp"
+                            bold: True
+                            halign: "center"
+                            theme_text_color: "Custom"
+                            text_color: app.status_cor

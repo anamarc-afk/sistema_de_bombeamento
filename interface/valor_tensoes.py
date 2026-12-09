@@ -12,8 +12,8 @@ from pymodbus.client import ModbusTcpClient
 MODBUS_MODO = "TCP"  # "TCP" ou "RTU"
 
 # Configurações Modbus TCP - Bancada de Bombeamento
-TCP_HOST = "10.15.30.181"
-TCP_PORT = 502
+TCP_HOST = "127.0.0.1"
+TCP_PORT = 5020
 SLAVE_ID = 1
 AMBIENTE_ATIVO = "CLP Bombeamento"  # Altere para "Simulador Local" se usar 127.0.0.1
 

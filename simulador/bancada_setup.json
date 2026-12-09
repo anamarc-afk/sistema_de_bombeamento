@@ -1,0 +1,106 @@
+{
+  "server_list": {
+    "server": {
+      "comm": "tcp",
+      "framer": "socket",
+      "host": "127.0.0.1",
+      "port": 5020,
+      "identity": {
+        "VendorName": "UFJF-ENE118",
+        "ProductCode": "BOMB-SIM-311",
+        "VendorUrl": "https://www.ufjf.br",
+        "ProductName": "Simulador Bancada Bombeamento pymodbus.simulator",
+        "ModelName": "CLP-Bombeamento-2026",
+        "MajorMinorRevision": "2.0.0"
+      }
+    }
+  },
+  "device_list": {
+    "device": {
+      "setup": {
+        "co size": 0,
+        "di size": 0,
+        "hr size": 1400,
+        "ir size": 0,
+        "shared blocks": true,
+        "type exception": false,
+        "defaults": {
+          "value": {
+            "bits": 0,
+            "uint16": 0,
+            "uint32": 0,
+            "float32": 0.0,
+            "string": " "
+          },
+          "action": {
+            "bits": null,
+            "uint16": null,
+            "uint32": null,
+            "float32": null,
+            "string": null
+          }
+        }
+      },
+      "invalid": [],
+      "write": [
+        1312,
+        1313,
+        1314,
+        1315,
+        1316,
+        1319,
+        1324,
+        1328
+      ],
+      "bits": [],
+      "uint16": [
+        {"addr": 716, "value": 10},
+        {"addr": 830, "value": 6000},
+        {"addr": 840, "value": 0},
+        {"addr": 841, "value": 0},
+        {"addr": 842, "value": 0},
+        {"addr": 843, "value": 0},
+        {"addr": 845, "value": 0},
+        {"addr": 847, "value": 2200},
+        {"addr": 848, "value": 2204},
+        {"addr": 849, "value": 2197},
+        {"addr": 855, "value": 0},
+        {"addr": 868, "value": 0},
+        {"addr": 869, "value": 0},
+        {"addr": 870, "value": 0},
+        {"addr": 871, "value": 0},
+        {"addr": 886, "value": 0},
+        {"addr": 888, "value": 0},
+        {"addr": 890, "value": 0},
+        {"addr": 1204, "value": 0},
+        {"addr": 1205, "value": 0},
+        {"addr": 1206, "value": 0},
+        {"addr": 1207, "value": 0},
+        {"addr": 1208, "value": 0},
+        {"addr": 1216, "value": 2},
+        {"addr": 1312, "value": 0},
+        {"addr": 1313, "value": 300},
+        {"addr": 1314, "value": 15},
+        {"addr": 1315, "value": 15},
+        {"addr": 1316, "value": 0},
+        {"addr": 1319, "value": 0},
+        {"addr": 1324, "value": 2},
+        {"addr": 1328, "value": 64}
+      ],
+      "uint32": [],
+      "float32": [
+        {"addr": [700, 701], "value": 265.0, "action": "simular_planta"},
+        {"addr": [702, 703], "value": 268.0},
+        {"addr": [704, 705], "value": 262.0},
+        {"addr": [706, 707], "value": 255.0},
+        {"addr": [710, 711], "value": 0.25},
+        {"addr": [712, 713], "value": 0.0},
+        {"addr": [714, 715], "value": 45.0},
+        {"addr": [727, 728], "value": 0.0},
+        {"addr": [1334, 1335], "value": 0.0}
+      ],
+      "string": [],
+      "repeat": []
+    }
+  }
+}

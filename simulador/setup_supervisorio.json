@@ -1,0 +1,238 @@
+{
+    "server_list": {
+        "server": {
+            "comm": "tcp",
+            "framer": "socket",
+            "host": "127.0.0.1",
+            "port": 5020,
+            "identity": {
+                "VendorName": "UFJF-ENE118",
+                "ProductCode": "BOMB-SUP",
+                "ProductName": "Simulador do supervisorio de bombeamento",
+                "ModelName": "Bancada-Bombeamento",
+                "MajorMinorRevision": "1.0.0"
+            }
+        }
+    },
+    "device_list": {
+        "device": {
+            "setup": {
+                "co size": 100,
+                "di size": 100,
+                "hr size": 1400,
+                "ir size": 100,
+                "shared blocks": false,
+                "type exception": false,
+                "defaults": {
+                    "value": {
+                        "bits": 0,
+                        "uint16": 0,
+                        "uint32": 0,
+                        "float32": 0.0,
+                        "string": " "
+                    },
+                    "action": {
+                        "bits": null,
+                        "uint16": null,
+                        "uint32": null,
+                        "float32": null,
+                        "string": null
+                    }
+                }
+            },
+            "invalid": [],
+            "write": [
+                1324,
+                1312,
+                1313,
+                1314,
+                1315,
+                1316,
+                1319
+            ],
+            "bits": [],
+            "uint16": [
+                {
+                    "addr": 830,
+                    "value": 6000
+                },
+                {
+                    "addr": 840,
+                    "value": 0
+                },
+                {
+                    "addr": 841,
+                    "value": 0
+                },
+                {
+                    "addr": 842,
+                    "value": 0
+                },
+                {
+                    "addr": 843,
+                    "value": 0
+                },
+                {
+                    "addr": 845,
+                    "value": 0
+                },
+                {
+                    "addr": 847,
+                    "value": 3800
+                },
+                {
+                    "addr": 848,
+                    "value": 3800
+                },
+                {
+                    "addr": 849,
+                    "value": 3800
+                },
+                {
+                    "addr": 855,
+                    "value": 0
+                },
+                {
+                    "addr": 859,
+                    "value": 0
+                },
+                {
+                    "addr": 863,
+                    "value": 0
+                },
+                {
+                    "addr": 871,
+                    "value": 900
+                },
+                {
+                    "addr": 1205,
+                    "value": 0
+                },
+                {
+                    "addr": 1207,
+                    "value": 0
+                },
+                {
+                    "addr": 1216,
+                    "value": 2
+                },
+                {
+                    "addr": 886,
+                    "value": 0
+                },
+                {
+                    "addr": 888,
+                    "value": 0
+                },
+                {
+                    "addr": 890,
+                    "value": 0
+                },
+                {
+                    "addr": 1324,
+                    "value": 2
+                },
+                {
+                    "addr": 1312,
+                    "value": 0
+                },
+                {
+                    "addr": 1313,
+                    "value": 300
+                },
+                {
+                    "addr": 1314,
+                    "value": 15
+                },
+                {
+                    "addr": 1315,
+                    "value": 15
+                },
+                {
+                    "addr": 1316,
+                    "value": 0
+                },
+                {
+                    "addr": 1319,
+                    "value": 0
+                },
+                {
+                    "addr": 716,
+                    "value": 0
+                },
+                {
+                    "addr": 1328,
+                    "value": 64
+                }
+            ],
+            "uint32": [],
+            "float32": [
+                {
+                    "addr": [
+                        727,
+                        728
+                    ],
+                    "value": 0.0
+                },
+                {
+                    "addr": [
+                        1334,
+                        1335
+                    ],
+                    "value": 0.0
+                },
+                {
+                    "addr": [
+                        710,
+                        711
+                    ],
+                    "value": 0.1
+                },
+                {
+                    "addr": [
+                        712,
+                        713
+                    ],
+                    "value": 0.0
+                },
+                {
+                    "addr": [
+                        714,
+                        715
+                    ],
+                    "value": 50.0
+                },
+                {
+                    "addr": [
+                        700,
+                        701
+                    ],
+                    "value": 28.0
+                },
+                {
+                    "addr": [
+                        702,
+                        703
+                    ],
+                    "value": 28.5
+                },
+                {
+                    "addr": [
+                        704,
+                        705
+                    ],
+                    "value": 27.8
+                },
+                {
+                    "addr": [
+                        706,
+                        707
+                    ],
+                    "value": 26.5
+                }
+            ],
+            "string": [],
+            "repeat": []
+        }
+    }
+}
