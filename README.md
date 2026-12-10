@@ -1,78 +1,107 @@
-# Supervisório e Simulador Modbus TCP — Bancada de Bombeamento (ENE118 / UFJF)
+# Supervisório e Simulador Modbus TCP — Bancada de Bombeamento
 
-Sistema supervisório industrial segundo as diretrizes **ISA-101 / High-Performance HMI** e simulador Modbus TCP baseado em `pymodbus.simulator` (**PyModbus 3.11.1**) para a bancada hidráulica de bombeamento da disciplina **ENE118 — Informática Industrial (UFJF)**.
+Trabalho final de ENE118 — Informática Industrial (UFJF).
+Supervisório em Kivy/KivyMD segundo a ISA-101 e simulador Modbus TCP baseado em
+`pymodbus.simulator` (PyModbus 3.11.1) para a bancada hidráulica de bombeamento.
 
----
+**Equipe:** Ana Márcia C. Moreira e Lucas Aredes Cruz
 
-## 1. Estrutura do Repositório
+## 1. Estrutura do repositório
 
 ```text
-trabalhofinal/
+sistema_de_bombeamento/
 ├── cliente/
-│   ├── cliente.py          # Camada Modbus TCP (PyModbus 3.11.1)
-│   ├── tags.py             # Catálogo das 45 tags válidas (tipo, Div, unidade, faixas)
-│   ├── aquisicao.py        # Thread de aquisição periódica + filas + gravação ORM assíncrona
-│   ├── controle_nivel.py   # Estratégia A (PI anti-windup no inversor), Volume Bombeado e intertravamentos
-│   ├── db.py               # Engine e Session SQLAlchemy (data/historico.db)
-│   ├── modelos.py          # Modelo ORM Medicao
-│   ├── historico.py        # Gravação em lote e consultas estatísticas/temporais via ORM
-│   └── main.py             # Script CLI de demonstração Modbus
+│   ├── cliente.py         # Camada Modbus TCP (leitura/escrita, float32, bits)
+│   ├── tags.py            # Catálogo de tags (endereço, tipo, Div, unidade, faixas)
+│   ├── aquisicao.py       # Thread de aquisição, filas e gravação no histórico
+│   ├── controle_nivel.py  # Estratégia A (PI), volume bombeado e intertravamentos
+│   ├── db.py              # Engine e sessão SQLAlchemy
+│   ├── modelos.py         # Modelo ORM (Medicao)
+│   └── historico.py       # Gravação em lote e consultas por tag e intervalo
 ├── interface/
-│   ├── main.py             # Ponto de entrada do supervisório (python -m interface.main)
-│   ├── supervisorio.py     # Aplicação KivyMD 2.0.1 orientada a filas (sem Modbus na thread de UI)
-│   ├── supervisorio.kv     # Layout ISA-101 com 7 telas dedicadas
-│   ├── componentes.py      # Sinótico hidráulico, cartões analógicos com faixa normal e LEDs
-│   ├── graficos_isa101.py  # Painéis Matplotlib de tendências, controle PI e histórico ORM
-│   └── ...                 # Telas anteriores preservadas sem alteração
+│   ├── main.py            # Ponto de entrada do supervisório
+│   ├── supervisorio.py    # Aplicação KivyMD (telas e filas)
+│   ├── supervisorio.kv    # Layout ISA-101
+│   ├── componentes.py     # Sinótico, cartões analógicos, LEDs
+│   ├── graficos_isa101.py # Tendências, controle e histórico (Matplotlib)
+│   └── ...                # Telas anteriores, sem alteração
 ├── simulador/
-│   ├── bancada_setup.json  # Configuração JSON para pymodbus.simulator (shared blocks, 45 tags)
-│   ├── acoes_bancada.py    # Dinâmica física, sinais sintéticos e retorno de comandos (custom_actions)
-│   ├── iniciar_simulador.py# Inicializador do simulador Modbus TCP (127.0.0.1:5020)
-│   └── ...                 # Arquivos anteriores do simulador preservados
+│   ├── bancada_setup.json     # Configuração do servidor (pymodbus.simulator)
+│   ├── acoes_bancada.py       # Dinâmica da planta, sinais sintéticos e retorno de comandos
+│   └── iniciar_simulador.py   # Inicializa o servidor em 127.0.0.1:5020
+├── data/                  # Banco SQLite gerado na execução (ignorado pelo Git)
 └── requirements.txt
 ```
 
----
+## 2. Versões
 
-## 2. Versões e Execução
+| Item | Versão |
+| :--- | :--- |
+| Python | 3.10 |
+| PyModbus | 3.11.1 |
+| Kivy | 2.3.1 |
+| KivyMD | 2.0.1.dev0 |
+| SQLAlchemy | 2.0.58 |
 
-- **Python**: `3.10.0` (ambiente `venv/`)
-- **PyModbus**: `3.11.1`
-- **Kivy**: `2.3.1` | **KivyMD**: `2.0.1.dev0` | **SQLAlchemy**: `2.0.58` | **Matplotlib**
+## 3. Instalação
 
-### Instalação (se necessário criar um novo ambiente)
+Windows:
 ```bash
 python -m venv venv
-# Windows:
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### Terminal 1 — Iniciar o Simulador (`pymodbus.simulator` / PyModbus 3.11.1)
+## 4. Como executar
+
+Use dois terminais, na raiz do projeto, com o ambiente virtual ativo.
+
+**Terminal 1 — simulador (PyModbus 3.11.1):**
 ```bash
-venv\Scripts\python.exe -m simulador.iniciar_simulador
+python -m simulador.iniciar_simulador
 ```
-Opções disponíveis:
-- `--modo dinamico` (padrão): responde aos comandos do supervisório (`sel_driver`, `ligar/desligar`, frequência e rampas do inversor) e integra nível/vazão/pressão/rotação/torque/temperaturas/elétricas.
-- `--modo sequencia`: gera sinais sintéticos senoidais contínuos para ensaios de tendência.
-- `--web`: inicia também a interface HTTP do `ModbusSimulatorServer` (requer `aiohttp`).
-- Comandos no console do simulador: `modo dinamico|sequencia|manual`, `demanda <m3/h>`, `falha sobretemp|retorno|nivel_alto|nivel_baixo_inf|limpar`, `status`, `sair`.
 
-### Terminal 2 — Iniciar o Supervisório ISA-101
+Opções:
+- `--modo dinamico` (padrão): responde aos comandos do supervisório.
+- `--modo sequencia`: sinais senoidais contínuos para ensaio de tendências.
+- `--modo manual`: valores mantidos para ajuste manual.
+- `--web`: abre também a interface HTTP (precisa de `aiohttp`).
+- `--host` e `--port`: trocam o endereço (padrão `127.0.0.1:5020`).
+
+Comandos no console do simulador:
+- `modo dinamico|sequencia|manual`
+- `demanda <m3/h>`
+- `falha sobretemp|retorno|nivel_alto|nivel_baixo_inf|limpar`
+- `status`
+- `sair`
+
+**Terminal 2 — supervisório:**
 ```bash
-venv\Scripts\python.exe -m interface.main
+python -m interface.main
 ```
-Na aba **CONEXÃO**:
-- **Simulador Local**: `127.0.0.1`, porta `5020`, `Base Endereço: 0`, `Float32: BIG`.
-- **CLP da Bancada (Laboratório)**: `10.15.30.181`, porta `502`, `Base Endereço: 0` (alternável para `1`), `Float32: LITTLE` (alternável para `BIG` após verificação no laboratório).
 
----
+Na tela Conexão, configure IP, porta e scan time e escolha o ambiente:
 
-## 3. Mapa de Tags Documentado (45 Grandezas)
+| Ambiente | IP | Porta |
+| :--- | :--- | :--- |
+| Simulador | 127.0.0.1 | 5020 |
+| CLP da bancada | 10.15.30.181 | 502 |
 
-> **Itens com defeito omitidos da interface e do controle**: válvula `bc.sol_inf` (XV-01 queimada) e `bc.sp_pid` (endereço 1302 marcado como "Não funciona"). O controle de nível atua diretamente em `bc.atv31_velocidade` (1313).
->
-> **Convenção de escala**: Leitura `valor = bruto / Div` | Escrita `bruto = valor * Div`.
+O ambiente ativo e o estado da comunicação aparecem no supervisório.
+
+## 5. Arquitetura
+
+- A leitura Modbus roda em uma thread de aquisição, com scan time configurável.
+- A thread envia os dados à interface e ao histórico por filas. A interface nunca chama o Modbus diretamente.
+- Na perda de comunicação, o supervisório indica a falha, marca as leituras como desatualizadas e bloqueia novos comandos.
+- O histórico é gravado em `data/historico.db` via SQLAlchemy. A pasta `data/` é criada na primeira execução.
+
+## 6. Mapa de tags
+
+Leitura: `valor = bruto / Div`. Escrita: `bruto = valor * Div`.
+Tipos: `FP` = float32 em 2 registradores, `4X` = uint16, `bit` = bit de um registrador 4X.
+
+Tags com defeito, fora da interface e do controle: `bc.sol_inf` (XV-01 queimada) e `bc.sp_pid` (1302).
 
 | Tag | Descrição | Endereço | Acesso | Tipo | Div | Unidade |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -122,26 +151,63 @@ Na aba **CONEXÃO**:
 | `bc.motor_status` | Estado motor (0=rodando, 1=parado, configurável) | 1328 (bit 6) | R | bit | 1 | - |
 | `bc.torque` | Torque no eixo | 1334 | R | FP | 1 | N·m |
 
----
+## 7. Estratégia de controle: A + volume bombeado
 
-## 4. Estratégia de Controle Escolhida (Opção A + Volume Bombeado)
+- **Estratégia A:** controle de nível em malha fechada, configurado na tela **Controle (PI)**. O PI discreto com anti-windup atua em `bc.atv31_velocidade` (0 a 60 Hz) para manter `bc.lit01` na referência (15 % a 85 %).
+- **Permissões:** exige comunicação ativa, dados atualizados, partida pelo inversor (`1216 == 2`), reservatório inferior fora do nível baixo e tanque superior abaixo do NAA. Em violação, a saída vai a 0 Hz e a malha é desarmada.
+- **Volume bombeado:** integração trapezoidal da vazão `bc.fit01`, mostrada em m³ e L, com as curvas de nível, referência, vazão e comando.
 
-- **Estratégia A — Controle de Nível em Malha Fechada**:
-  - Configurada na tela dedicada **CONTROLE (PI)** (`cliente/controle_nivel.py`).
-  - Controlador PI discreto com anti-windup atuando na frequência do inversor (`bc.atv31_velocidade`, 0 a 60 Hz) para manter `bc.lit01` na referência configurada (15% a 85%).
-  - **Permissões e intertravamentos**: exige comunicação ativa e dados atualizados, acionamento confirmado como Inversor (`1216 == 2`), reservatório inferior fora do nível baixo (`bc.nivel_inf_baixo`) e tanque superior abaixo de NAA (`95%`). Em violação de nível, força 0 Hz e desarma a malha.
-- **Volume Bombeado**:
-  - Integração trapezoidal contínua da vazão medida `bc.fit01` (`m³/h` -> `m³` e `L`), exibida na tela de Operação e na tela de Controle junto às curvas em tempo real de **Nível (%)**, **Referência (%)**, **Vazão (m³/h)** e **Comando do Inversor (Hz)**.
+## 8. Simulador
 
----
+- Configuração: `simulador/bancada_setup.json`, com os mesmos endereços, tipos e escalas do supervisório.
+- Sinais sintéticos: dinâmica física (nível, vazão, pressão, rotação, torque, temperaturas, grandezas elétricas), modo sequência e ajuste manual.
+- Retorno de comando: ao ligar o inversor, o status e o bit do motor mudam.
+- Falhas injetáveis: sobretemperatura, retorno, nível alto e nível baixo do reservatório.
 
-## 5. Tabela de Evidências de Ensaio
+## 9. Tabela de evidências Simulação
 
-| Função | Ambiente | Condição do Ensaio | Resultado Esperado | Resultado Observado |
+| Função | Ambiente | Condição | Esperado | Observado |
 | :--- | :--- | :--- | :--- | :--- |
-| Leitura das 45 tags e tipos (`FP`, `4X`, `bit`) | Simulador (`127.0.0.1:5020`) | Conexão via `Aquisicao` com scan `0.3s` | Todas as 45 tags lidas e escaladas corretamente (`Div`) | 45 tags decodificadas; motor parado com `1328.6 = 1`, `LIT01 = 45.0%` |
-| Seleção de partida e acionamento pelo Inversor | Simulador (`127.0.0.1:5020`) | `bc.sel_driver = 2`, `bc.atv31_velocidade = 48.0 Hz`, `ACC/DCC = 10s`, `bc.atv31_cmd = 1` | `indica_driver = 2`, `atv31_status = 1`, `1328.6 = 0`, vazão/pressão/rotação/torque/potência sobem | `indica_driver = 2`, `atv31_status = 1`, `1328.6 = 0`, `FIT01 = 3.05 m³/h`, `PIT01 = 0.67 kgf/cm²`, `RPM = 544`, `Torque = 5.8 N·m`, `P = 1152 W` |
-| Controle de nível em malha fechada (PI) + degrau | Simulador (`127.0.0.1:5020`) | Ativar malha fechada com `Ref = 60%` (`Kp=1.5, Ki=0.10`) e alterar para `40%` | Saída PI modula frequência e reage à redução de referência; volume acumulado aumenta | Com `Ref 60%`: `LIT01 = 29.5%`, `Saída PI = 55.7 Hz`, `Volume = 0.0005 m³ (0.5 L)`; após `Ref 40%`: `Saída PI = 29.1 Hz` |
-| Persistência e consulta histórica via ORM | Simulador (`127.0.0.1:5020`) | Aquisição gravando em `data/historico.db` e consulta na tela Histórico | Registros gravados com timestamp e consultáveis com min/média/máx/amostras e gráfico | 28 amostras gravadas para `bc.fit01` no ensaio (máx `3.95 m³/h`), gráfico histórico renderizado |
-| Falha de comunicação / servidor indisponível | Simulador (`127.0.0.1:5020`) | Encerramento abrupto do processo do simulador durante varredura ativa | UI responsiva, marca dados desatualizados, desarma malha fechada e bloqueia novos comandos | `status = 'SERVIDOR INDISPONÍVEL · SIMULADOR'`, `dados_desatualizados = True`, `comandos_permitidos = False`, `controle_ativo = False`, `Aquisicao.comandar()` retornou `False` |
-| Ensaio na planta real (CLP) | CLP (`10.15.30.181:502`) | Verificação em laboratório (ordem float `little`/`big`, base `0`/`1`, unidade torque/potência, polaridade XV-02) | Confirmar mapa físico da bancada | *(A validar presencialmente no laboratório da UFJF)* |
+| Leitura das tags | Simulador | Scan 0,3 s | Todas as tags lidas e escaladas | 45 tags decodificadas |
+| Partida pelo inversor | Simulador | `sel_driver=2`, 48 Hz, ACC/DCC 10 s, `atv31_cmd=1` | Status e motor mudam; vazão, pressão e RPM sobem | FIT01 = 3,05 m³/h; PIT01 = 0,67 kgf/cm²; 544 RPM |
+| Controle PI com degrau | Simulador | Ref 60 % para 40 % | Saída reage e volume acumula | Saída PI de 55,7 Hz para 29,1 Hz |
+| Histórico via ORM | Simulador | Gravação e consulta | Registros com data e hora | 28 amostras de `bc.fit01` |
+| Falha de comunicação | Simulador | Encerrar o simulador | Dados desatualizados e comandos bloqueados | `comandos_permitidos = False` |
+
+
+## 10. Ensaio na planta real (CLP 10.15.30.181:502)
+
+Ensaio de 09/12/2026, das 15:13 às 16:43 (cerca de 1 h 30 min), no laboratório. Foram gravadas 55.594 amostras via ORM (`ambiente = CLP`), de 19 variáveis, uma gravação a cada ~1,8 s. Dados em `evidencias/ensaio_clp.csv`.
+
+| Variável | Tag | Unidade | Mínimo | Média | Máximo |
+| :--- | :--- | :---: | ---: | ---: | ---: |
+| Nível | bc.lit01 | % | 7,9 | 18,05 | 67,1 |
+| Vazão | bc.fit01 | m³/h | 0,3 | 1,01 | 3,5 |
+| Pressão | bc.pit01 | kgf/cm² | 0,0 | 0,50 | 2,4 |
+| Rotação | bc.encoder | RPM | 0 | 809,6 | 3596 |
+| Torque | bc.torque | N·m | 0,0 | 0,44 | 3,29 |
+| Frequência do inversor (comando) | bc.atv31_velocidade | Hz | 0,0 | 32,96 | 60,0 |
+| Frequência da rede | bc.frequencia | Hz | 59,93 | 60,01 | 60,08 |
+| Corrente média | bc.corrente_media | A | 0,0 | 0,83 | 6,3 |
+| Corrente R / S / T | bc.corrente_r/s/t | A | 0,0 | 0,85 / 0,84 / 0,80 | 6,3 / 6,3 / 6,2 |
+| Tensão RS | bc.tensao_rs | V | 218,2 | 222,6 | 225,2 |
+| Temperatura R / S / T | bc.temp_r/s/t | °C | 26,0 / 26,8 / 26,5 | 36,2 / 35,6 / 35,9 | 43,3 / 41,2 / 42,2 |
+| Temperatura da carcaça | bc.temp_carc | °C | 27,5 | 34,6 | 39,0 |
+
+**Resultado:** a aquisição periódica via Modbus TCP funcionou na planta, com leitura, escala e gravação com data e hora. O inversor foi comandado de 0 a 60 Hz. O motor chegou a 3596 RPM, com 6,3 A de corrente máxima e temperaturas abaixo de 45 °C.
+
+### Teste da Estratégia A (controle de nível) no CLP
+
+- **Janela do teste:** 09/12/2026, das 16:37 às 16:43.
+- **Condição:** partida pelo inversor com o controle PI ativado na tela 
+- **Resposta esperada:** frequência do inversor sobe com o nível abaixo da referência e cai quando ele se aproxima ou passa dela.
+- **Resposta observada:** o nível subiu de 8,6 % para 44,6 % em cerca de 4 min, com frequência entre 40 e 48 Hz e vazão de até 2,8 m³/h. Após a mudança de referência, o comando caiu de 40,0 Hz para 23,5 Hz e o nível desceu para 18,4 %.
+- **Volume bombeado no teste:** cerca de 0,14 m³ (≈ 140 L), estimado pelas médias por minuto da vazão (descontado o offset de 0,4 m³/h do sensor).
+- **Resultado:** a malha seguiu a nova referência.
+
+## 11. Contribuições
+
+| Integrante | Contribuição |
+| :--- | :--- |
+| Ana Márcia Moreira | Tags, Controle, Histórico ORM e Versionamento Git |
+| Lucas Aredes Cruz | Simulador, Interface Gráfica, Gráficos e Acionamento|
