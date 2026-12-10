@@ -10,7 +10,8 @@ from pymodbus.simulator import ModbusSimulatorServer
 
 
 async def main():
-    json_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulador_setup.json")
+    json_file = os.path.join(os.path.dirname(
+        os.path.abspath(__file__)), "simulador_setup.json")
     print(f"PyModbus versão: {pymodbus.__version__}")
     print(f"Carregando configuração: {json_file}")
     print("Servidor Modbus TCP: 127.0.0.1:5020 | Interface Web do PyModbus: http://127.0.0.1:8080")

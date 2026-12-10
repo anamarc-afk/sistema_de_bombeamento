@@ -1,4 +1,4 @@
-"""Objetos SQLAlchemy para conexão com o banco SQLite (data/historico.db, multiplataforma)."""
+"""Objetos SQLAlchemy para conexão com o banco SQLite (data/historico.db)."""
 from pathlib import Path
 
 from sqlalchemy import create_engine

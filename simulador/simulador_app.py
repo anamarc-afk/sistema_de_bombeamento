@@ -1,14 +1,15 @@
 """
 Aplicação Gráfica do Simulador — Bancada de Bombeamento (ENE118 / UFJF)
-Python 3.14.5 (.venv) | KivyMD 1.2.0 | PyModbus 3.x
+Python 3.10+ | KivyMD 1.2.0 | PyModbus 3.x
 Projetada segundo as diretrizes da ISA-101 / High Performance HMI.
 """
 
 from __future__ import annotations
 import asyncio
-import traceback
-import threading
 import os
+import threading
+import traceback
+
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.lang import Builder
@@ -59,8 +60,10 @@ class IndicadorAnalogicoISA101(MDBoxLayout):
         piscar_visivel: bool = True,
     ):
         span = max(1e-6, self.escala_max - self.escala_min)
-        self.norm_min_frac = max(0.0, min(1.0, (self.norm_min - self.escala_min) / span))
-        self.norm_max_frac = max(0.0, min(1.0, (self.norm_max - self.escala_min) / span))
+        self.norm_min_frac = max(
+            0.0, min(1.0, (self.norm_min - self.escala_min) / span))
+        self.norm_max_frac = max(
+            0.0, min(1.0, (self.norm_max - self.escala_min) / span))
         self.valor_frac = max(0.0, min(1.0, (valor - self.escala_min) / span))
         self.valor_texto = f"{formato.format(valor)} {self.unidade}".strip()
 
@@ -97,7 +100,8 @@ class SimboloBombaISA101(MDBoxLayout):
 
 class SimuladorISA101Root(MDBoxLayout):
     tela_atual = StringProperty("L1")
-    ambiente_header = StringProperty("Ambiente: Simulador Local (127.0.0.1:5020)")
+    ambiente_header = StringProperty(
+        "Ambiente: Simulador Local (127.0.0.1:5020)")
     servidor_ativo = BooleanProperty(False)
     modo_simulacao = StringProperty("DINAMICO")
 
@@ -111,6 +115,7 @@ class SimuladorISA101Root(MDBoxLayout):
     # Textos Nível 1
     cmd_solicitado_txt = StringProperty("Solicitado: --")
     retorno_confirmado_txt = StringProperty("Confirmado CLP: --")
+    resumo_hidraulico_txt = StringProperty("")
     resumo_eletrico_txt = StringProperty("")
     resumo_termico_txt = StringProperty("")
 
@@ -119,6 +124,7 @@ class SimuladorISA101Root(MDBoxLayout):
     falha_sobrecorr = BooleanProperty(False)
     falha_subtensao = BooleanProperty(False)
     falha_retorno = BooleanProperty(False)
+    falha_nivel_alto = BooleanProperty(False)
 
     # Textos Nível 3
     tabela_tags_txt = StringProperty("")
@@ -141,18 +147,20 @@ class SimuladorISA101Root(MDBoxLayout):
             try:
                 porta = int(porta_str.strip())
             except ValueError:
-                self.engine.registrar_log("Porta inválida informada na interface.")
+                self.engine.registrar_log(
+                    "Porta inválida informada na interface.")
                 return
             threading.Thread(
                 target=_iniciar_servidor_seguro,
                 args=(self.engine, host.strip(), porta),
                 daemon=True,
             ).start()
-            
+
     def definir_modo(self, modo: str):
         self.engine.estado.modo_simulacao = modo
         self.modo_simulacao = modo
-        self.engine.registrar_log(f"Modo de sinais sintéticos alterado para: {modo}")
+        self.engine.registrar_log(
+            f"Modo de sinais sintéticos alterado para: {modo}")
 
     def ajustar_tensao(self, valor: float):
         self.engine.estado.manual_tensao_v = round(valor, 1)
@@ -162,6 +170,9 @@ class SimuladorISA101Root(MDBoxLayout):
 
     def ajustar_temp_amb(self, valor: float):
         self.engine.estado.manual_temp_amb_c = round(valor, 1)
+
+    def ajustar_consumo(self, valor: float):
+        self.engine.estado.manual_consumo_m3h = round(valor, 2)
 
     def alternar_falha(self, tipo: str):
         e = self.engine.estado
@@ -173,7 +184,13 @@ class SimuladorISA101Root(MDBoxLayout):
             e.falha_subtensao = not e.falha_subtensao
         elif tipo == "retorno":
             e.falha_retorno_clp = not e.falha_retorno_clp
-        self.engine.registrar_log(f"Injeção de falha alternada: {tipo.upper()}")
+        elif tipo == "nivel_alto":
+            e.falha_nivel_alto = not e.falha_nivel_alto
+            if not e.falha_nivel_alto and e.nivel_tanque >= 95.0:
+                e.nivel_tanque = 75.0
+                e.nivel_inferior = 30.0
+        self.engine.registrar_log(
+            f"Injeção de falha alternada: {tipo.upper()}")
 
     def resetar_falhas(self):
         self.engine.resetar_falhas()
@@ -197,8 +214,9 @@ class SimuladorISA101Root(MDBoxLayout):
         self.falha_sobrecorr = e.falha_sobrecorrente
         self.falha_subtensao = e.falha_subtensao
         self.falha_retorno = e.falha_retorno_clp
+        self.falha_nivel_alto = e.falha_nivel_alto
 
-        # Avaliação da barra de alarmes (ISA-101: pisca apenas se não reconhecido)
+        # Avaliação da barra de alarmes (ISA-101)
         ativos = [a for a in e.alarmes.values() if a.ativo]
         nao_rec = [a for a in ativos if not a.reconhecido]
         self.tem_alarme_nao_reconhecido = len(nao_rec) > 0
@@ -208,11 +226,13 @@ class SimuladorISA101Root(MDBoxLayout):
             principal = ativos[0]
             piscar = (not principal.reconhecido) and (not self._blink_state)
             if principal.prioridade == 1:
-                self.cor_barra_alarme = [0.55, 0.12, 0.12, 1] if piscar else [0.80, 0.16, 0.16, 1]
+                self.cor_barra_alarme = [
+                    0.55, 0.12, 0.12, 1] if piscar else [0.80, 0.16, 0.16, 1]
                 self.cor_texto_alarme = [1, 1, 1, 1]
                 self.icone_alarme = "alert-octagon"
             else:
-                self.cor_barra_alarme = [0.72, 0.52, 0.08, 1] if piscar else [0.92, 0.72, 0.10, 1]
+                self.cor_barra_alarme = [
+                    0.72, 0.52, 0.08, 1] if piscar else [0.92, 0.72, 0.10, 1]
                 self.cor_texto_alarme = [0.10, 0.10, 0.10, 1]
                 self.icone_alarme = "alert"
             extra = f" (+{len(ativos) - 1} outros)" if len(ativos) > 1 else ""
@@ -226,10 +246,12 @@ class SimuladorISA101Root(MDBoxLayout):
 
         # Nível 1: Bomba + Comando vs Retorno
         drv_sol = DRIVER_NOMES.get(e.sel_driver, f"DESC ({e.sel_driver})")
-        drv_conf = DRIVER_NOMES.get(e.indica_driver, f"DESC ({e.indica_driver})")
+        drv_conf = DRIVER_NOMES.get(
+            e.indica_driver, f"DESC ({e.indica_driver})")
         cmd_map = {1: e.ats48_cmd, 2: e.atv31_cmd, 3: e.tesys_cmd}
         cmd_val = cmd_map.get(e.sel_driver, 0)
-        cmd_txt = {0: "DESLIGAR", 1: "LIGAR", 2: "RESET"}.get(cmd_val, str(cmd_val))
+        cmd_txt = {0: "DESLIGAR", 1: "LIGAR",
+                   2: "RESET"}.get(cmd_val, str(cmd_val))
 
         self.ids.simbolo_bomba.ligada = e.bomba_ligada
         self.ids.simbolo_bomba.detalhe_texto = (
@@ -246,6 +268,16 @@ class SimuladorISA101Root(MDBoxLayout):
         al_volt = e.alarmes["VOLT_DEV"]
         al_curr = e.alarmes["OVER_CURR"]
         al_temp = e.alarmes["OVER_TEMP"]
+        al_nivel = e.alarmes["HIGH_LEVEL"]
+
+        self.ids.ind_nivel.atualizar(
+            e.nivel_tanque,
+            "{:.1f}",
+            prioridade_alarme=1 if al_nivel.ativo else 0,
+            piscar_visivel=al_nivel.reconhecido or self._blink_state,
+        )
+        self.ids.ind_vazao.atualizar(e.vazao_fit01, "{:.2f}")
+        self.ids.ind_pressao.atualizar(e.pressao_pit01, "{:.2f}")
 
         self.ids.ind_tensao.atualizar(
             e.tensao_media,
@@ -266,38 +298,36 @@ class SimuladorISA101Root(MDBoxLayout):
             prioridade_alarme=1 if al_temp.ativo else 0,
             piscar_visivel=al_temp.reconhecido or self._blink_state,
         )
-        self.ids.ind_demanda.atualizar(e.demanda_atual, "{:.1f}")
-        self.ids.ind_freq.atualizar(e.freq_atual_hz, "{:.1f}")
-        self.ids.ind_fp.atualizar(e.fp_total, "{:.3f}")
 
+        self.resumo_hidraulico_txt = (
+            f"Hidráulica: Tanque Sup. (LIT01)={e.nivel_tanque:.1f}% | Reserv. Inf.={e.nivel_inferior:.1f}% | "
+            f"Vazão (FIT01)={e.vazao_fit01:.2f} m³/h | Consumo={e.manual_consumo_m3h:.1f} m³/h | "
+            f"Pressão (PIT01)={e.pressao_pit01:.2f} kgf/cm² | Reg 716=0b{e.nivel_bits:08b} ({e.nivel_bits})"
+        )
         self.resumo_eletrico_txt = (
-            f"Tensões (V): RS={e.tensao_rs:.1f} | ST={e.tensao_st:.1f} | TR={e.tensao_tr:.1f}\n"
+            f"Tensões (V): RS={e.tensao_rs:.1f} | ST={e.tensao_st:.1f} | TR={e.tensao_tr:.1f} | Rede={e.freq_rede_hz:.2f} Hz\n"
             f"Correntes (A): R={e.corrente_r:.1f} | S={e.corrente_s:.1f} | T={e.corrente_t:.1f} | N={e.corrente_n:.1f}"
         )
         self.resumo_termico_txt = (
             f"Temperaturas (°C): Enrol. R={e.temp_r:.1f} | S={e.temp_s:.1f} | T={e.temp_t:.1f} | Carcaça={e.temp_carcaca:.1f}\n"
-            f"Demanda (kW): Atual={e.demanda_atual:.1f} | Média={e.demanda_media:.1f} | Pico={e.demanda_pico:.1f} | Prev={e.demanda_prevista:.1f}"
+            f"Demanda (kW): Atual={e.demanda_atual:.1f} | Média={e.demanda_media:.1f} | Pico={e.demanda_pico:.1f} | FP={e.fp_total:.3f}"
         )
 
-        # Nível 3: Atualiza tabela e log apenas se visível (economiza CPU)
+        # Nível 3: Atualiza tabela e log apenas se visível
         if self.tela_atual == "L3":
-            print("[DEBUG L3] buscando tabela de tags...", flush=True)
             linhas = self.engine.obter_tabela_tags()
-            print(f"[DEBUG L3] {len(linhas)} tags recebidas", flush=True)
-            cab = f"{'REG':<6} {'TAG':<18} {'TIPO':<7} {'BRUTO':>7} {'ENGENHARIA':>12} {'ACESSO':<5} {'ESTADO'}"
-            sep = "-" * 72
+            cab = f"{'REG':<6} {'TAG':<18} {'TIPO':<8} {'BRUTO':>10} {'ENGENHARIA':>14} {'ACESSO':<6} {'ESTADO'}"
+            sep = "-" * 78
             corpo = [
-                f"{l['addr']:<6} {l['nome']:<18} {l['tipo']:<7} {l['bruto']:>7} "
-                f"{l['eng'] + ' ' + l['unidade']:>12} {l['acesso']:<5} {l['status']}"
+                f"{l['addr']:<6} {l['nome']:<18} {l['tipo']:<8} {l['bruto']:>10} "
+                f"{l['eng'] + ' ' + l['unidade']:>14} {l['acesso']:<6} {l['status']}"
                 for l in linhas
             ]
             self.tabela_tags_txt = "\n".join([cab, sep] + corpo)
             self.log_txt = "\n".join(list(self.engine.logs)[-80:])
 
-def _iniciar_servidor_seguro(engine, host=None, porta=None):
 
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
+def _iniciar_servidor_seguro(engine, host=None, porta=None):
     try:
         if host is not None and porta is not None:
             engine.iniciar_servidor(host, porta)
@@ -314,7 +344,8 @@ class SimuladorBombeamentoISA101App(MDApp):
         self.theme_cls.theme_style = "Light"
         self.theme_cls.primary_palette = "BlueGray"
 
-        kv_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulador_isa101.kv")
+        kv_path = os.path.join(os.path.dirname(
+            os.path.abspath(__file__)), "simulador_isa101.kv")
         Builder.load_file(kv_path)
 
         self.engine = SimuladorBombeamentoEngine()

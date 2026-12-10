@@ -11,7 +11,7 @@
         "VendorUrl": "https://www.ufjf.br",
         "ProductName": "Simulador Bancada Bombeamento ISA-101",
         "ModelName": "CLP-Bombeamento-Sim",
-        "MajorMinorRevision": "1.0.0"
+        "MajorMinorRevision": "1.1.0"
       }
     }
   },
@@ -44,14 +44,27 @@
       "invalid": [],
       "write": [
         [
+          1302,
+          1303
+        ],
+        [
           1312,
           1316
         ],
         1319,
-        1324
+        1324,
+        1328
       ],
       "bits": [],
       "uint16": [
+        {
+          "addr": 716,
+          "value": 10
+        },
+        {
+          "addr": 830,
+          "value": 6000
+        },
         {
           "addr": 840,
           "value": 0
@@ -165,37 +178,58 @@
           "value": 1
         }
       ],
-      "uint32": [
+      "uint32": [],
+      "float32": [
         {
           "addr": [
             700,
             701
           ],
-          "value": 280
+          "value": 280.0
         },
         {
           "addr": [
             702,
             703
           ],
-          "value": 285
+          "value": 285.0
         },
         {
           "addr": [
             704,
             705
           ],
-          "value": 278
+          "value": 278.0
         },
         {
           "addr": [
             706,
             707
           ],
-          "value": 265
+          "value": 265.0
+        },
+        {
+          "addr": [
+            710,
+            711
+          ],
+          "value": 0.42
+        },
+        {
+          "addr": [
+            712,
+            713
+          ],
+          "value": 0.0
+        },
+        {
+          "addr": [
+            714,
+            715
+          ],
+          "value": 45.0
         }
       ],
-      "float32": [],
       "string": [],
       "repeat": []
     }

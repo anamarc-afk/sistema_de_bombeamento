@@ -71,14 +71,14 @@
         size_hint_y: None
         height: "28dp"
         canvas:
-            # Fundo da escala completa (faixa de alarme/anormal em cinza médio)
+            # Fundo da escala completa
             Color:
                 rgba: 0.72, 0.74, 0.76, 1
             Rectangle:
                 pos: self.x, self.y + dp(10)
                 size: self.width, dp(10)
 
-            # Faixa desejável de operação (azul-cinza dessaturado HP-HMI)
+            # Faixa desejável de operação
             Color:
                 rgba: 0.76, 0.84, 0.90, 1
             Rectangle:
@@ -92,7 +92,7 @@
                 rectangle: (self.x, self.y + dp(10), self.width, dp(10))
                 width: 1
 
-            # Ponteiro triangular móvel (nunca desaparece em valor 0)
+            # Ponteiro triangular móvel
             Color:
                 rgba: root.cor_ponteiro
             Triangle:
@@ -142,17 +142,14 @@
         size_hint_x: None
         width: "76dp"
         canvas:
-            # Corpo circular da bomba
             Color:
                 rgba: (0.98, 0.98, 0.98, 1) if root.ligada else (0.42, 0.45, 0.48, 1)
             Ellipse:
                 pos: self.x + dp(8), self.center_y - dp(24)
                 size: dp(48), dp(48)
-            # Bocal de descarga 2D
             Rectangle:
                 pos: self.x + dp(32), self.center_y + dp(6)
                 size: dp(34), dp(18)
-            # Contorno 2D de alto contraste
             Color:
                 rgba: 0.15, 0.17, 0.19, 1
             Line:
@@ -186,9 +183,9 @@
 
 <SimuladorISA101Root>:
     orientation: "vertical"
-    md_bg_color: 0.84, 0.84, 0.84, 1  # Cinza neutro de baixo brilho (ISA-101)
+    md_bg_color: 0.84, 0.84, 0.84, 1
 
-    # CABEÇALHO FIXO (Identificação do Ambiente + Status Comunicação + Navegação)
+    # CABEÇALHO FIXO
     MDBoxLayout:
         size_hint_y: None
         height: "56dp"
@@ -212,7 +209,6 @@
             text_color: 0.86, 0.88, 0.90, 1
             size_hint_x: 0.28
 
-        # Navegação Hierárquica ISA-101 (Níveis 1, 2 e 3)
         MDBoxLayout:
             size_hint_x: 0.30
             spacing: "6dp"
@@ -238,7 +234,7 @@
                 md_bg_color: (0.45, 0.52, 0.58, 1) if root.tela_atual == "L3" else (0.34, 0.36, 0.39, 1)
                 on_release: root.mudar_tela("L3")
 
-    # BARRA DE STATUS & ALARMES (Redundância Cor + Símbolo + Texto)
+    # BARRA DE STATUS & ALARMES
     MDBoxLayout:
         size_hint_y: None
         height: "42dp"
@@ -276,14 +272,14 @@
     ScreenManager:
         id: sm
 
-        # ================= NÍVEL 1: VISÃO GERAL (SEM CONTROLES DE ATUAÇÃO) =================
+        # ================= NÍVEL 1: VISÃO GERAL =================
         MDScreen:
             name: "L1"
             ScrollView:
                 MDBoxLayout:
                     orientation: "vertical"
                     padding: "14dp"
-                    spacing: "12dp"
+                    spacing: "10dp"
                     size_hint_y: None
                     height: self.minimum_height
 
@@ -334,7 +330,7 @@
                                 text_color: 0.10, 0.12, 0.14, 1
 
                     MDLabel:
-                        text: "INDICADORES ANALÓGICOS DE PROCESSO (NÍVEL 1 — MONITORAMENTO)"
+                        text: "INDICADORES ANALÓGICOS PRIORITÁRIOS (HIDRÁULICA E ELÉTRICA)"
                         size_hint_y: None
                         height: "22dp"
                         font_style: "Caption"
@@ -342,12 +338,39 @@
                         theme_text_color: "Custom"
                         text_color: 0.25, 0.27, 0.30, 1
 
-                    # Grade de 6 Indicadores Analógicos Contextuais (HP-HMI Fig. 7)
+                    # Grade de 6 Indicadores Analógicos Contextuais (Prioridade Hidráulica + Elétrica)
                     MDGridLayout:
                         cols: 3
                         spacing: "12dp"
                         size_hint_y: None
                         height: self.minimum_height
+
+                        IndicadorAnalogicoISA101:
+                            id: ind_nivel
+                            titulo: "NÍVEL TANQUE SUPERIOR (LIT01)"
+                            unidade: "%"
+                            escala_min: 0
+                            escala_max: 100
+                            norm_min: 15
+                            norm_max: 80
+
+                        IndicadorAnalogicoISA101:
+                            id: ind_vazao
+                            titulo: "VAZÃO BOMBEADA (FIT01)"
+                            unidade: "m³/h"
+                            escala_min: 0
+                            escala_max: 15
+                            norm_min: 0
+                            norm_max: 12
+
+                        IndicadorAnalogicoISA101:
+                            id: ind_pressao
+                            titulo: "PRESSÃO LINHA (PIT01)"
+                            unidade: "kgf/cm²"
+                            escala_min: 0
+                            escala_max: 5
+                            norm_min: 0.3
+                            norm_max: 3.8
 
                         IndicadorAnalogicoISA101:
                             id: ind_tensao
@@ -376,37 +399,30 @@
                             norm_min: 20
                             norm_max: 85
 
-                        IndicadorAnalogicoISA101:
-                            id: ind_demanda
-                            titulo: "DEMANDA ATUAL"
-                            unidade: "kW"
-                            escala_min: 0
-                            escala_max: 8
-                            norm_min: 0
-                            norm_max: 5.5
+                    # Resumo Hidráulico
+                    MDBoxLayout:
+                        size_hint_y: None
+                        height: "42dp"
+                        padding: "12dp", "6dp"
+                        canvas.before:
+                            Color:
+                                rgba: 0.88, 0.90, 0.92, 1
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [4]
 
-                        IndicadorAnalogicoISA101:
-                            id: ind_freq
-                            titulo: "FREQUÊNCIA ATUAL"
-                            unidade: "Hz"
-                            escala_min: 0
-                            escala_max: 60
-                            norm_min: 0
-                            norm_max: 60
-
-                        IndicadorAnalogicoISA101:
-                            id: ind_fp
-                            titulo: "FATOR DE POTÊNCIA TOTAL"
-                            unidade: "FP"
-                            escala_min: 0
-                            escala_max: 1
-                            norm_min: 0.80
-                            norm_max: 1.00
+                        MDLabel:
+                            text: root.resumo_hidraulico_txt
+                            font_style: "Caption"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: 0.14, 0.18, 0.22, 1
 
                     # Resumo trifásico e térmico complementar
                     MDBoxLayout:
                         size_hint_y: None
-                        height: "74dp"
+                        height: "68dp"
                         padding: "12dp"
                         spacing: "12dp"
                         canvas.before:
@@ -485,7 +501,7 @@
                     MDCard:
                         orientation: "vertical"
                         size_hint_y: None
-                        height: "250dp"
+                        height: "296dp"
                         padding: "12dp"
                         spacing: "8dp"
                         elevation: 0
@@ -493,7 +509,7 @@
                         md_bg_color: 0.92, 0.92, 0.92, 1
 
                         MDLabel:
-                            text: "GERADOR DE SINAIS SINTÉTICOS & PERTURBAÇÕES (PÁG. 13)"
+                            text: "GERADOR DE SINAIS SINTÉTICOS & PERTURBAÇÕES HIDRÁULICAS"
                             font_style: "Subtitle2"
                             bold: True
                             size_hint_y: None
@@ -532,23 +548,23 @@
                             size_hint_y: None
                             height: "44dp"
                             MDLabel:
-                                text: f"Tensão Base da Rede: {slider_tensao.value:.1f} V"
-                                size_hint_x: 0.35
+                                text: f"Consumo / Perturbação (Saída): {slider_consumo.value:.1f} m³/h"
+                                size_hint_x: 0.38
                                 font_style: "Body2"
                             MDSlider:
-                                id: slider_tensao
-                                min: 185
-                                max: 245
-                                value: 220
+                                id: slider_consumo
+                                min: 0.0
+                                max: 15.0
+                                value: 5.0
                                 step: 0.5
-                                on_value: root.ajustar_tensao(self.value)
+                                on_value: root.ajustar_consumo(self.value)
 
                         MDBoxLayout:
                             size_hint_y: None
                             height: "44dp"
                             MDLabel:
-                                text: f"Carga Hidráulica: {slider_carga.value:.0f} %"
-                                size_hint_x: 0.35
+                                text: f"Carga Hidráulica (Válvula): {slider_carga.value:.0f} %"
+                                size_hint_x: 0.38
                                 font_style: "Body2"
                             MDSlider:
                                 id: slider_carga
@@ -562,8 +578,23 @@
                             size_hint_y: None
                             height: "44dp"
                             MDLabel:
+                                text: f"Tensão Base da Rede: {slider_tensao.value:.1f} V"
+                                size_hint_x: 0.38
+                                font_style: "Body2"
+                            MDSlider:
+                                id: slider_tensao
+                                min: 185
+                                max: 245
+                                value: 220
+                                step: 0.5
+                                on_value: root.ajustar_tensao(self.value)
+
+                        MDBoxLayout:
+                            size_hint_y: None
+                            height: "44dp"
+                            MDLabel:
                                 text: f"Temperatura Ambiente: {slider_tamb.value:.1f} °C"
-                                size_hint_x: 0.35
+                                size_hint_x: 0.38
                                 font_style: "Body2"
                             MDSlider:
                                 id: slider_tamb
@@ -573,7 +604,7 @@
                                 step: 0.5
                                 on_value: root.ajustar_temp_amb(self.value)
 
-                    # Card 3: Injeção de Falhas para Evidência de Validação (Pág. 14)
+                    # Card 3: Injeção de Falhas
                     MDCard:
                         orientation: "vertical"
                         size_hint_y: None
@@ -585,14 +616,14 @@
                         md_bg_color: 0.92, 0.92, 0.92, 1
 
                         MDLabel:
-                            text: "INJEÇÃO DE FALHAS — ENSAIO DE CONDIÇÃO ANORMAL (PÁG. 14)"
+                            text: "INJEÇÃO DE FALHAS — ENSAIO DE CONDIÇÃO ANORMAL"
                             font_style: "Subtitle2"
                             bold: True
                             size_hint_y: None
                             height: "24dp"
 
                         MDBoxLayout:
-                            spacing: "10dp"
+                            spacing: "8dp"
                             size_hint_y: None
                             height: "44dp"
 
@@ -628,6 +659,14 @@
                                 text_color: (1, 1, 1, 1) if root.falha_retorno else (0.15, 0.15, 0.15, 1)
                                 on_release: root.alternar_falha("retorno")
 
+                            MDRaisedButton:
+                                text: "NÍVEL NAA (>95%)"
+                                elevation: 0
+                                size_hint_x: 1
+                                md_bg_color: (0.78, 0.16, 0.16, 1) if root.falha_nivel_alto else (0.68, 0.70, 0.72, 1)
+                                text_color: (1, 1, 1, 1) if root.falha_nivel_alto else (0.15, 0.15, 0.15, 1)
+                                on_release: root.alternar_falha("nivel_alto")
+
                         MDRaisedButton:
                             text: "NORMALIZAR TODAS AS FALHAS"
                             elevation: 0
@@ -642,7 +681,6 @@
                 padding: "14dp"
                 spacing: "12dp"
 
-                # Tabela de Holding Registers (Estilo HP-HMI Fig. 15)
                 MDCard:
                     orientation: "vertical"
                     size_hint_x: 0.64
@@ -670,7 +708,6 @@
                             theme_text_color: "Custom"
                             text_color: 0.12, 0.14, 0.16, 1
 
-                # Log de Comandos e Eventos
                 MDCard:
                     orientation: "vertical"
                     size_hint_x: 0.36
